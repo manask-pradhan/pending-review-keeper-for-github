@@ -11,6 +11,7 @@
   --primary-hover: light-dark(#1a7f37, #2a8f3d);
   --success: light-dark(#1a7f37, #3fb950);
   --danger: light-dark(#d1242f, #f85149);
+  --warning: light-dark(#9a6700, #d29922);
   --attention: light-dark(#bf8700, #9e6a03);
   --attention-background: light-dark(#fff8c5, #2b2111);
 }
@@ -190,8 +191,25 @@ button {
   padding-left: 44px;
 }
 
+.primary:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 #status {
+  color: var(--muted);
+}
+
+#status[data-state="success"] {
   color: var(--success);
+}
+
+#status[data-state="warning"] {
+  color: var(--warning);
+}
+
+#status[data-state="error"] {
+  color: var(--danger);
 }
 
 #owners {

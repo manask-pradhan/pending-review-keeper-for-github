@@ -23,36 +23,38 @@ const getToken = async owner => {
   return tokens[key];
 };
 
-const fetchFromGithub = async (token, variables) => {
-  const response = await fetch("https://api.github.com/graphql", {
-    method: "POST",
+const fetchFromGithub = async (token, path, options) => {
+  const response = await fetch(`https://api.github.com${path}`, {
     headers: { Authorization: `Bearer ${token}` },
-    body: JSON.stringify({ query: PENDING_REVIEW_QUERY, variables }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
     credentials: "omit",
     redirect: "error",
+    ...options,
   });
 
   if (response.status === 401) {
-    throw new Error(
-      `The token for "${variables.owner}" has expired or isn't valid.`
-    );
+    throw new Error("The token has expired or isn't valid.");
   }
-  if (!response.ok) throw new Error(`GitHub answered ${response.status}.`);
+  if (!response.ok) {
+    const error = new Error(`GitHub answered ${response.status}.`);
+    throw Object.assign(error, { status: response.status });
+  }
 
-  const { data, errors } = await response.json();
-  if (errors?.length) throw new Error(errors[0].message);
-
-  return data;
+  return response.json();
 };
 
 const fetchPendingReview = async ({ owner, repo, number, login }) => {
   const token = await getToken(owner);
-  const { viewer, repository } = await fetchFromGithub(token, {
-    owner,
-    repo,
-    number,
+  const { data, errors } = await fetchFromGithub(token, "/graphql", {
+    method: "POST",
+    body: JSON.stringify({
+      query: PENDING_REVIEW_QUERY,
+      variables: { owner, repo, number },
+    }),
   });
+  if (errors?.length) throw new Error(errors[0].message);
+
+  const { viewer, repository } = data;
   if (viewer.login !== login) {
     throw new Error(
       `The token for "${owner}" belongs to ${viewer.login}, not to the account you're signed in with.`
@@ -60,6 +62,40 @@ const fetchPendingReview = async ({ owner, repo, number, login }) => {
   }
 
   return repository.pullRequest.reviews.nodes[0] ?? null;
+};
+
+// Anyone can read public repositories, so only a private one shows what the token allows.
+const checkToken = async ({ owner, token }) => {
+  const { login } = await fetchFromGithub(token, "/user");
+  const repositories = await fetchFromGithub(
+    token,
+    "/user/repos?visibility=private&per_page=100"
+  );
+  if (!repositories.length) return { login, isVerified: false };
+
+  const repository = repositories.find(
+    ({ owner: { login } }) => login.toLowerCase() === owner.toLowerCase()
+  );
+  if (!repository) {
+    throw new Error(
+      `This token is for "${repositories[0].owner.login}", not for "${owner}".`
+    );
+  }
+
+  try {
+    await fetchFromGithub(
+      token,
+      `/repos/${repository.full_name}/pulls?per_page=1`
+    );
+  } catch (error) {
+    if (error.status !== 403) throw error;
+    throw new Error(
+      "This token can't read pull requests. On GitHub, set Pull requests to Read-only.",
+      { cause: error }
+    );
+  }
+
+  return { login, isVerified: true };
 };
 
 const describeError = ({ name, message }) => {
@@ -71,6 +107,13 @@ const describeError = ({ name, message }) => {
   return message.endsWith(".") ? message : `${message}.`;
 };
 
+const HANDLERS = {
+  fetchPendingReview: async message => ({
+    review: await fetchPendingReview(message),
+  }),
+  checkToken,
+};
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === "openOptions") {
     chrome.runtime.openOptionsPage();
@@ -78,11 +121,11 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     return false;
   }
 
-  if (message.type !== "fetchPendingReview") return false;
+  const handler = HANDLERS[message.type];
+  if (!handler) return false;
 
-  fetchPendingReview(message).then(
-    review => sendResponse({ review }),
-    error => sendResponse({ error: describeError(error) })
+  handler(message).then(sendResponse, error =>
+    sendResponse({ error: describeError(error) })
   );
 
   // Keeps the channel open for the async answer.

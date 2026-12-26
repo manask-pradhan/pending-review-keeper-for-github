@@ -18,6 +18,9 @@ When you open the review box on a pull request, the extension reads your GitHub 
 your token, the repository's owner and name, and the pull request's number to GitHub's API at `api.github.com`. GitHub
 returns your username and your pending review, and the extension puts the summary in the box.
 
+When you save a token, the extension uses it to ask GitHub which account it belongs to, which private repositories it
+reaches, and whether it can read pull requests in one of them. It shows you the result and doesn't store those answers.
+
 Nothing is sent anywhere else. There are no analytics, ads or trackers, and no data is sold or shared.
 
 GitHub handles the data it receives under its own
