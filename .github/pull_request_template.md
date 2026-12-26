@@ -14,4 +14,6 @@
 
 - [ ] `yarn playwright:run`, `yarn lint` and `yarn format:check` pass
 - [ ] I tried it on a real GitHub pull request
+- [ ] I raised `version` in `manifest.json` and added the matching label: `patch` (fix), `minor` (new feature) or `major`
+      (breaking change). Merging publishes that version. Not needed if `src/` and `manifest.json` don't change
 - [ ] There are no tokens or private data in the code, commits or screenshots

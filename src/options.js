@@ -82,7 +82,7 @@ createTokenLink.addEventListener("click", event => {
   const url = new URL(createTokenLink.href);
   url.search = new URLSearchParams({
     name: `Pending Review Keeper - ${owner}`.slice(0, 40),
-    description: `Lets Pending Review Keeper read your pending review. ${chrome.runtime.getManifest().homepage_url}`,
+    description: `Reads my pending review. Powered by Pending Review Keeper for GitHub: ${chrome.runtime.getManifest().homepage_url}`,
     target_name: owner,
     expires_in: 90,
     pull_requests: "read",
