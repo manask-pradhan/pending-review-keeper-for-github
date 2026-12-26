@@ -119,6 +119,9 @@ Bug reports and pull requests are welcome. Work on a branch: `yarn install` adds
 to `main`. Before you open a pull request, run the test, the linter and the formatter. Never put a token in an issue, a
 screenshot or a commit.
 
+If your change affects the extension itself, raise `version` in `manifest.json` by [semantic versioning](https://semver.org)
+and add the matching label, `patch`, `minor` or `major`. Merging publishes that version as a release.
+
 ## Author
 
 Made by [Manas Kumar Pradhan](https://github.com/manask-pradhan).
