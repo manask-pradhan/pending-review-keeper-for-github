@@ -15,14 +15,9 @@ You need Chrome or another Chromium browser, such as Brave.
 
 ### 1. Install the extension
 
-1. Download or clone this repository:
-
-   ```sh
-   git clone https://github.com/manask-pradhan/pending-review-keeper-for-github.git
-   ```
-
+1. Download `pending-review-keeper.zip` from the [latest release](https://github.com/manask-pradhan/pending-review-keeper-for-github/releases/latest) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and pick the repository's folder, the one with `manifest.json` in it.
+3. Click **Load unpacked** and pick the unzipped `pending-review-keeper` folder.
 
 Keep the folder where it is. The browser loads the extension from there, and moving it means setting it up again.
 
@@ -57,8 +52,11 @@ Refresh the GitHub tabs that were already open.
 
 ## Update it
 
-Run `git pull` in the repository's folder, click the reload icon on `chrome://extensions` and refresh GitHub. Your tokens
-stay saved.
+1. Download the zip from the [latest release](https://github.com/manask-pradhan/pending-review-keeper-for-github/releases/latest) and unzip it.
+2. Replace the old `pending-review-keeper` folder with the new one, in the same place, so your tokens stay saved.
+3. Click the reload icon on `chrome://extensions` and refresh GitHub.
+
+To hear about new versions, click **Watch → Custom → Releases** on the repository's page.
 
 ## How it behaves
 
@@ -94,7 +92,8 @@ You need Chrome, Node.js 24 or later and Yarn 1. The extension is plain JavaScri
 
 ### Try a change
 
-1. Set up the extension as above, with a token for a repository you can test in.
+1. Clone this repository and set up the extension as above, but pick the cloned folder in **Load unpacked**. Add a token
+   for a repository you can test in.
 2. Create a pending review there, as in [Use it](#use-it).
 3. Click the reload icon on `chrome://extensions`, refresh the pull request and open the review box.
 

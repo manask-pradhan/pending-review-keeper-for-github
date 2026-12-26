@@ -1,0 +1,31 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Publish the version in manifest.json, unless it's already released
+        run: |
+          tag="v$(jq -er .version manifest.json)"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            echo "$tag is already released."
+            exit 0
+          fi
+
+          mkdir pending-review-keeper
+          cp -R manifest.json src LICENSE pending-review-keeper
+          zip -r pending-review-keeper.zip pending-review-keeper
+          gh release create "$tag" pending-review-keeper.zip --title "$tag" --target "$GITHUB_SHA" --generate-notes
