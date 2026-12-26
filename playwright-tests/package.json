@@ -1,0 +1,30 @@
+{
+  "name": "pending-review-keeper-playwright-tests",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "author": "Manas Kumar Pradhan (https://github.com/manask-pradhan)",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "playwright:run": "tsc && playwright test",
+    "playwright:ui": "tsc && playwright test --ui",
+    "playwright:debug": "tsc && playwright test --debug",
+    "lint": "eslint .",
+    "typecheck": "tsc",
+    "format": "prettier --write . \"../*.{json,md}\" ../src",
+    "format:check": "prettier --check . \"../*.{json,md}\" ../src"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@faker-js/faker": "10.5.0",
+    "@playwright/test": "1.66.1",
+    "@types/node": "24.19.2",
+    "eslint": "10.16.0",
+    "eslint-plugin-playwright": "2.12.2",
+    "prettier": "3.2.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.70.0"
+  }
+}

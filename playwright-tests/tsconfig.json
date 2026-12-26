@@ -1,0 +1,24 @@
+{
+  "compilerOptions": {
+    "target": "ES2024",
+    "module": "preserve",
+    "moduleResolution": "bundler",
+    "lib": ["ES2024", "dom"],
+    "types": ["node"],
+    "noEmit": true,
+    "skipLibCheck": true,
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "isolatedModules": true,
+    "forceConsistentCasingInFileNames": true,
+    "paths": {
+      "@constants": ["./e2e/constants"],
+      "@fixtures": ["./e2e/fixtures"],
+      "@poms": ["./e2e/poms"],
+      "@selectors": ["./e2e/constants/selectors.ts"],
+      "@utils": ["./e2e/utils"]
+    }
+  },
+  "exclude": ["node_modules", "test-results"]
+}

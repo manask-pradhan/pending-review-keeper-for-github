@@ -1,0 +1,71 @@
+import { faker } from "@faker-js/faker";
+import { chromium } from "@playwright/test";
+
+import {
+  EXTENSION_DIR,
+  GITHUB_URL,
+  GRAPHQL_URL,
+  LOGIN,
+  PULL_REQUEST_PAGE,
+} from "@constants";
+
+import type { BrowserContext } from "@playwright/test";
+
+export interface PullRequest {
+  owner: string;
+  repo: string;
+  number: number;
+}
+
+export interface Review {
+  id: string;
+  body: string;
+}
+
+export const buildPullRequest = (): PullRequest => ({
+  owner: `Owner-${faker.string.alphanumeric(8)}`,
+  repo: faker.string.alpha({ length: 8, casing: "lower" }),
+  number: faker.number.int({ min: 1, max: 9999 }),
+});
+
+export const buildToken = () => `github_pat_${faker.string.alphanumeric(40)}`;
+
+export const buildReview = (): Review => ({
+  id: faker.string.uuid(),
+  body: `**${faker.lorem.sentence()}**\n\n- ${faker.lorem.sentence()}`,
+});
+
+export const launchWithExtension = async (userDataDir: string) => {
+  const context = await chromium.launchPersistentContext(userDataDir, {
+    channel: "chromium",
+    args: [
+      `--disable-extensions-except=${EXTENSION_DIR}`,
+      `--load-extension=${EXTENSION_DIR}`,
+    ],
+  });
+  await context.route(`${GITHUB_URL}/**`, route =>
+    route.fulfill({ path: PULL_REQUEST_PAGE })
+  );
+
+  return context;
+};
+
+export const mockPendingReview = (
+  context: BrowserContext,
+  token: string,
+  review: Review
+) =>
+  context.route(GRAPHQL_URL, route => {
+    if (route.request().headers().authorization !== `Bearer ${token}`) {
+      return route.fulfill({ status: 401 });
+    }
+
+    return route.fulfill({
+      json: {
+        data: {
+          viewer: { login: LOGIN },
+          repository: { pullRequest: { reviews: { nodes: [review] } } },
+        },
+      },
+    });
+  });

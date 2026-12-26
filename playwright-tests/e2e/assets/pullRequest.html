@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta name="user-login" content="octocat" />
+  </head>
+  <body>
+    <button data-testid="open-box">Submit review</button>
+    <p data-testid="submitted-review"></p>
+    <template>
+      <div role="dialog" aria-labelledby="title" data-testid="review-box">
+        <h2 id="title">Finish your review</h2>
+        <textarea data-testid="review-text"></textarea>
+        <button data-testid="cancel">Cancel</button>
+        <button data-testid="submit">Submit review</button>
+      </div>
+    </template>
+    <script>
+      const DRAFT_KEY = `Review:${location.pathname}`;
+      const nativeValue = Object.getOwnPropertyDescriptor(
+        HTMLTextAreaElement.prototype,
+        "value"
+      );
+      const find = (parent, testId) =>
+        parent.querySelector(`[data-testid="${testId}"]`);
+
+      find(document, "open-box").addEventListener("click", () => {
+        const box = document
+          .querySelector("template")
+          .content.cloneNode(true).firstElementChild;
+        const field = find(box, "review-text");
+        let state = localStorage.getItem(DRAFT_KEY) ?? "";
+        nativeValue.set.call(field, state);
+
+        // React remembers values that the page's own code sets, and skips input events that don't change them.
+        Object.defineProperty(field, "value", {
+          get: () => nativeValue.get.call(field),
+          set: value => {
+            state = value;
+            nativeValue.set.call(field, value);
+          },
+        });
+        field.addEventListener("input", () => {
+          const text = nativeValue.get.call(field);
+          if (text === state) return;
+          state = text;
+          localStorage.setItem(DRAFT_KEY, state);
+        });
+
+        const close = () => {
+          box.remove();
+          document.removeEventListener("mousedown", closeFromOutside, true);
+        };
+        const closeFromOutside = ({ target }) => {
+          if (!box.contains(target)) close();
+        };
+        document.addEventListener("mousedown", closeFromOutside, true);
+        find(box, "cancel").addEventListener("click", close);
+        find(box, "submit").addEventListener("click", () => {
+          find(document, "submitted-review").textContent = state;
+          localStorage.removeItem(DRAFT_KEY);
+          close();
+        });
+
+        document.body.append(box);
+      });
+    </script>
+  </body>
+</html>
