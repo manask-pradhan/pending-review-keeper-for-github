@@ -19,47 +19,70 @@
       <section>
         <h2>Add a token</h2>
         <form id="form">
-          <div>
-            <label for="owner">Owner</label>
-            <input
-              id="owner"
-              placeholder="octocat"
-              autocomplete="off"
-              autocapitalize="off"
-              spellcheck="false"
-              required
-              pattern="\s*[A-Za-z0-9_\-]+\s*"
-              title="Only the name, such as octocat, not a link."
-              aria-describedby="owner-hint"
-            />
-            <p id="owner-hint" class="hint">
-              The organization or user in the repository's link:
-              github.com/<strong>octocat</strong>/hello
-            </p>
-          </div>
-          <div>
-            <label for="token">Token</label>
-            <input
-              id="token"
-              type="password"
-              placeholder="github_pat_…"
-              autocomplete="off"
-              required
-              pattern="\s*github_pat_\w+\s*"
-              title="Use a fine-grained token, which starts with github_pat_. Classic tokens can't be limited to pull requests."
-              aria-describedby="token-hint"
-            />
-            <p id="token-hint" class="hint">
+          <ol class="steps">
+            <li>
+              <label for="owner">Enter the repository owner</label>
+              <input
+                id="owner"
+                placeholder="octocat"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                required
+                pattern="\s*[A-Za-z0-9_\-]+\s*"
+                title="Only the name, such as octocat, not a link."
+                aria-describedby="owner-hint"
+              />
+              <p id="owner-hint" class="hint">
+                The organization or user in the repository's link:
+                github.com/<strong>octocat</strong>/hello
+              </p>
+            </li>
+            <li>
+              <h3>Create a token on GitHub</h3>
+              <p>
+                The owner, permission and expiry date are filled in for you.
+              </p>
               <a
+                id="create-token"
+                class="button"
                 href="https://github.com/settings/personal-access-tokens/new"
                 target="_blank"
                 rel="noreferrer"
-                >Create a fine-grained token</a
+                >Create token on GitHub ↗</a
               >
-              for this owner, with only
-              <strong>Pull requests: Read-only</strong>.
-            </p>
-          </div>
+              <ul class="tasks">
+                <li>
+                  Under <strong>Repository access</strong>, choose the
+                  repositories you review.
+                </li>
+                <li>
+                  Under <strong>Permissions</strong>, check that
+                  <strong>Pull requests</strong> is <strong>Read-only</strong>.
+                </li>
+                <li>
+                  Click <strong>Generate token</strong> and copy the token.
+                </li>
+              </ul>
+              <p class="attention">
+                <strong>Copy it before you leave the page.</strong>
+                GitHub shows the token only once. Don't add any other
+                permissions, because this extension doesn't need them.
+              </p>
+            </li>
+            <li>
+              <label for="token">Paste the token</label>
+              <input
+                id="token"
+                type="password"
+                placeholder="github_pat_…"
+                autocomplete="off"
+                required
+                pattern="\s*github_pat_\w+\s*"
+                title="Use a fine-grained token, which starts with github_pat_. Classic tokens can't be limited to pull requests."
+              />
+            </li>
+          </ol>
           <div class="actions">
             <button class="primary">Save token</button>
             <p id="status" role="status"></p>
@@ -68,8 +91,8 @@
       </section>
 
       <section>
-        <h2>Saved tokens</h2>
-        <ul id="owners"></ul>
+        <h2 id="saved-tokens">Saved tokens</h2>
+        <ul id="owners" aria-labelledby="saved-tokens"></ul>
         <p class="empty">No tokens yet. Add one for each owner you review.</p>
       </section>
 

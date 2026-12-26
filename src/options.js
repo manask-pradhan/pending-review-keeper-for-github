@@ -1,6 +1,7 @@
 const form = document.getElementById("form");
 const ownerInput = document.getElementById("owner");
 const tokenInput = document.getElementById("token");
+const createTokenLink = document.getElementById("create-token");
 const statusMessage = document.getElementById("status");
 const list = document.getElementById("owners");
 
@@ -29,6 +30,25 @@ const render = async () => {
     })
   );
 };
+
+createTokenLink.addEventListener("click", event => {
+  if (!ownerInput.reportValidity()) {
+    event.preventDefault();
+
+    return;
+  }
+
+  const owner = ownerInput.value.trim();
+  const url = new URL(createTokenLink.href);
+  url.search = new URLSearchParams({
+    name: `Pending Review Keeper - ${owner}`.slice(0, 40),
+    description: `Lets Pending Review Keeper read your pending review. ${chrome.runtime.getManifest().homepage_url}`,
+    target_name: owner,
+    expires_in: 90,
+    pull_requests: "read",
+  });
+  createTokenLink.href = url;
+});
 
 form.addEventListener("submit", async event => {
   event.preventDefault();

@@ -14,7 +14,7 @@ export default class ExtensionPage {
     private readonly page: Page,
     private readonly settingsUrl: string
   ) {
-    this.owners = page.getByRole("listitem");
+    this.owners = page.getByRole("list", { name: "Saved tokens" });
     this.openBoxButton = page.getByTestId(PULL_REQUEST_SELECTORS.openBoxButton);
     this.cancelButton = page.getByTestId(PULL_REQUEST_SELECTORS.cancelButton);
     this.submitButton = page.getByTestId(PULL_REQUEST_SELECTORS.submitButton);
@@ -26,8 +26,8 @@ export default class ExtensionPage {
 
   saveToken = async (owner: string, token: string) => {
     await this.page.goto(this.settingsUrl);
-    await this.page.getByLabel("Owner").fill(owner);
-    await this.page.getByLabel("Token").fill(token);
+    await this.page.getByLabel("Enter the repository owner").fill(owner);
+    await this.page.getByLabel("Paste the token").fill(token);
     await this.page.getByRole("button", { name: "Save token" }).click();
   };
 }
