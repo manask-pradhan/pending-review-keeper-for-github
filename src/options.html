@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Settings · Pending Review Keeper for GitHub</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Pending Review Keeper</h1>
+        <p>
+          Fills GitHub's review box with your saved summary. It needs a
+          read-only token to find your pending review.
+        </p>
+      </header>
+
+      <section>
+        <h2>Add a token</h2>
+        <form id="form">
+          <div>
+            <label for="owner">Owner</label>
+            <input
+              id="owner"
+              placeholder="octocat"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+              pattern="\s*[A-Za-z0-9_\-]+\s*"
+              title="Only the name, such as octocat, not a link."
+              aria-describedby="owner-hint"
+            />
+            <p id="owner-hint" class="hint">
+              The organization or user in the repository's link:
+              github.com/<strong>octocat</strong>/hello
+            </p>
+          </div>
+          <div>
+            <label for="token">Token</label>
+            <input
+              id="token"
+              type="password"
+              placeholder="github_pat_…"
+              autocomplete="off"
+              required
+              pattern="\s*github_pat_\w+\s*"
+              title="Use a fine-grained token, which starts with github_pat_. Classic tokens can't be limited to pull requests."
+              aria-describedby="token-hint"
+            />
+            <p id="token-hint" class="hint">
+              <a
+                href="https://github.com/settings/personal-access-tokens/new"
+                target="_blank"
+                rel="noreferrer"
+                >Create a fine-grained token</a
+              >
+              for this owner, with only
+              <strong>Pull requests: Read-only</strong>.
+            </p>
+          </div>
+          <div class="actions">
+            <button class="primary">Save token</button>
+            <p id="status" role="status"></p>
+          </div>
+        </form>
+      </section>
+
+      <section>
+        <h2>Saved tokens</h2>
+        <ul id="owners"></ul>
+        <p class="empty">No tokens yet. Add one for each owner you review.</p>
+      </section>
+
+      <footer>
+        Tokens are stored in this browser profile and sent only to GitHub.
+      </footer>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

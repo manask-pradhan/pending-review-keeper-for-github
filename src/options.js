@@ -1,0 +1,44 @@
+const form = document.getElementById("form");
+const ownerInput = document.getElementById("owner");
+const tokenInput = document.getElementById("token");
+const status = document.getElementById("status");
+const list = document.getElementById("owners");
+
+const getTokens = async () =>
+  (await chrome.storage.local.get("tokens")).tokens ?? {};
+
+const render = async () => {
+  const owners = Object.keys(await getTokens()).sort();
+
+  list.replaceChildren(
+    ...owners.map(owner => {
+      const item = document.createElement("li");
+      const removeButton = document.createElement("button");
+      removeButton.textContent = "Remove";
+      removeButton.ariaLabel = `Remove the token for ${owner}`;
+      removeButton.addEventListener("click", async () => {
+        const { [owner]: _removed, ...tokens } = await getTokens();
+        await chrome.storage.local.set({ tokens });
+        status.textContent = `Removed the token for ${owner}.`;
+        render();
+      });
+      item.append(owner, removeButton);
+
+      return item;
+    })
+  );
+};
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  const owner = ownerInput.value.trim().toLowerCase();
+  const tokens = await getTokens();
+  await chrome.storage.local.set({
+    tokens: { ...tokens, [owner]: tokenInput.value.trim() },
+  });
+  form.reset();
+  status.textContent = `Saved the token for ${owner}.`;
+  render();
+});
+
+render();
