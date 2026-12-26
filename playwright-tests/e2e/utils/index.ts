@@ -2,6 +2,7 @@ import { faker } from "@faker-js/faker";
 import { chromium } from "@playwright/test";
 
 import {
+  API_URL,
   EXTENSION_DIR,
   GITHUB_URL,
   GRAPHQL_URL,
@@ -48,6 +49,23 @@ export const launchWithExtension = async (userDataDir: string) => {
   );
 
   return context;
+};
+
+export const mockTokenCheck = async (
+  context: BrowserContext,
+  { owner, repo }: PullRequest
+) => {
+  await context.route(`${API_URL}/user`, route =>
+    route.fulfill({ json: { login: LOGIN } })
+  );
+  await context.route(`${API_URL}/user/repos?*`, route =>
+    route.fulfill({
+      json: [{ full_name: `${owner}/${repo}`, owner: { login: owner } }],
+    })
+  );
+  await context.route(`${API_URL}/repos/${owner}/${repo}/pulls?*`, route =>
+    route.fulfill({ json: [] })
+  );
 };
 
 export const mockPendingReview = (

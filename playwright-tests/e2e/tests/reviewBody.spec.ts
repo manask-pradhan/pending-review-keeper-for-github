@@ -8,6 +8,7 @@ import {
   buildReview,
   buildToken,
   mockPendingReview,
+  mockTokenCheck,
 } from "@utils";
 
 test.describe("Review body", () => {
@@ -24,6 +25,7 @@ test.describe("Review body", () => {
     const editedText = faker.lorem.sentence();
 
     await test.step("1: Save a token for the owner", async () => {
+      await mockTokenCheck(context, pullRequest);
       await extensionPage.saveToken(pullRequest.owner, token);
       await expect(extensionPage.owners).toContainText(
         pullRequest.owner.toLowerCase()
