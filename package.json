@@ -1,27 +1,26 @@
 {
-  "name": "pending-review-keeper-for-github-playwright-tests",
-  "version": "1.0.0",
+  "name": "pending-review-keeper-for-github",
   "private": true,
   "license": "MIT",
   "author": "Manas Kumar Pradhan (https://github.com/manask-pradhan)",
   "homepage": "https://github.com/manask-pradhan/pending-review-keeper-for-github#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/manask-pradhan/pending-review-keeper-for-github.git",
-    "directory": "playwright-tests"
+    "url": "git+https://github.com/manask-pradhan/pending-review-keeper-for-github.git"
   },
   "bugs": "https://github.com/manask-pradhan/pending-review-keeper-for-github/issues",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "playwright:run": "tsc && playwright test",
-    "playwright:ui": "tsc && playwright test --ui",
-    "playwright:debug": "tsc && playwright test --debug",
+    "prepare": "husky",
+    "playwright:run": "yarn typecheck && playwright test -c playwright-tests",
+    "playwright:ui": "yarn playwright:run --ui",
+    "playwright:debug": "yarn playwright:run --debug",
     "lint": "eslint .",
-    "typecheck": "tsc",
-    "format": "prettier --write . \"../*.{json,md}\" ../src",
-    "format:check": "prettier --check . \"../*.{json,md}\" ../src"
+    "typecheck": "tsc -p playwright-tests",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -30,6 +29,8 @@
     "@types/node": "24.19.2",
     "eslint": "10.16.0",
     "eslint-plugin-playwright": "2.12.2",
+    "globals": "17.15.1",
+    "husky": "9.1.7",
     "prettier": "3.2.5",
     "typescript": "6.0.3",
     "typescript-eslint": "8.70.0"

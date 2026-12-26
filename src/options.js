@@ -1,7 +1,7 @@
 const form = document.getElementById("form");
 const ownerInput = document.getElementById("owner");
 const tokenInput = document.getElementById("token");
-const status = document.getElementById("status");
+const statusMessage = document.getElementById("status");
 const list = document.getElementById("owners");
 
 const getTokens = async () =>
@@ -17,9 +17,10 @@ const render = async () => {
       removeButton.textContent = "Remove";
       removeButton.ariaLabel = `Remove the token for ${owner}`;
       removeButton.addEventListener("click", async () => {
-        const { [owner]: _removed, ...tokens } = await getTokens();
+        const tokens = await getTokens();
+        delete tokens[owner];
         await chrome.storage.local.set({ tokens });
-        status.textContent = `Removed the token for ${owner}.`;
+        statusMessage.textContent = `Removed the token for ${owner}.`;
         render();
       });
       item.append(owner, removeButton);
@@ -37,7 +38,7 @@ form.addEventListener("submit", async event => {
     tokens: { ...tokens, [owner]: tokenInput.value.trim() },
   });
   form.reset();
-  status.textContent = `Saved the token for ${owner}.`;
+  statusMessage.textContent = `Saved the token for ${owner}.`;
   render();
 });
 

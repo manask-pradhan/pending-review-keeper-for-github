@@ -1,10 +1,18 @@
 import js from "@eslint/js";
 import playwright from "eslint-plugin-playwright";
+import globals from "globals";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["node_modules", "test-results"] },
+  { ignores: ["**/test-results"] },
   js.configs.recommended,
+  {
+    files: ["src/**/*.js"],
+    languageOptions: {
+      sourceType: "script",
+      globals: { ...globals.browser, chrome: "readonly" },
+    },
+  },
   {
     files: ["**/*.ts"],
     extends: [tseslint.configs.recommendedTypeChecked],
@@ -16,7 +24,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["e2e/tests/**/*.ts"],
+    files: ["playwright-tests/e2e/tests/**/*.ts"],
     extends: [playwright.configs["flat/recommended"]],
   }
 );
