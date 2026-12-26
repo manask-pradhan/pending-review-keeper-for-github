@@ -2,6 +2,20 @@ const DIALOG_TITLES = ["Finish your review", "Finish your comments"];
 const RECORD_KEY_PREFIX = "pending-review-keeper:";
 const LOADING_NOTICE_DELAY_MS = 500;
 
+// Read now, because an outdated script can't ask for it later.
+const { name: EXTENSION_NAME, homepage_url: HOMEPAGE_URL } =
+  chrome.runtime.getManifest();
+const TONES = {
+  info: {
+    background: "var(--bgColor-accent-muted,#ddf4ff)",
+    accent: "var(--borderColor-accent-emphasis,#0969da)",
+  },
+  warning: {
+    background: "var(--bgColor-attention-muted,#fff8c5)",
+    accent: "var(--borderColor-attention-emphasis,#9a6700)",
+  },
+};
+
 const handledFields = new WeakSet();
 
 const getPullRequest = () => {
@@ -57,44 +71,84 @@ const fill = (field, text) => {
 let notice = null;
 
 const hideNotice = () => {
-  notice?.element.remove();
+  notice?.remove();
   notice = null;
 };
 
-const showNotice = (text, { box, button } = {}) => {
+const createButton = ({ label, onClick, isPrimary }) => {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = label;
+  button.style.cssText = `padding:4px 12px;border:0;border-radius:6px;font:inherit;cursor:pointer;${
+    isPrimary
+      ? "background:var(--button-primary-bgColor-rest,#1f883d);color:var(--button-primary-fgColor-rest,#fff);font-weight:600"
+      : "background:none;color:var(--fgColor-muted,#59636e);text-decoration:underline"
+  }`;
+  button.addEventListener("click", onClick);
+
+  return button;
+};
+
+const createCredit = () => {
+  const credit = document.createElement("span");
+  credit.style.cssText =
+    "margin-left:auto;font-size:11px;color:var(--fgColor-muted,#59636e)";
+  const link = document.createElement("a");
+  link.href = HOMEPAGE_URL;
+  link.target = "_blank";
+  link.rel = "noreferrer";
+  link.textContent = EXTENSION_NAME;
+  link.style.cssText = "color:inherit;text-decoration:underline";
+  credit.append("Powered by ", link);
+
+  return credit;
+};
+
+const pulse = (element, color) => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  element.animate(
+    [
+      { boxShadow: `inset 0 0 0 0 ${color}` },
+      { boxShadow: `inset 0 0 0 3px ${color}` },
+      { boxShadow: `inset 0 0 0 0 ${color}` },
+    ],
+    { duration: 700, iterations: 2 }
+  );
+};
+
+// Without a box, the notice floats in the corner of the page.
+const showNotice = ({ title, text, tone = "info", buttons = [], box }) => {
   hideNotice();
 
-  const element = document.createElement("div");
-  element.setAttribute("role", "alert");
-  element.style.cssText =
-    "position:fixed;bottom:16px;left:16px;z-index:2147483647;max-width:360px;" +
-    "padding:12px 16px;border-radius:6px;background:#9a6700;color:#fff;font:14px/1.5 system-ui";
-  element.append(text);
+  const { background, accent } = TONES[tone];
+  notice = document.createElement("div");
+  notice.setAttribute("role", tone === "warning" ? "alert" : "status");
+  notice.style.cssText = `flex:none;padding:16px;border-left:4px solid ${accent};background:${background};color:var(--fgColor-default,#1f2328);font:14px/1.5 system-ui`;
 
-  if (button) {
-    const buttonElement = document.createElement("button");
-    buttonElement.textContent = button.label;
-    buttonElement.style.cssText =
-      "display:block;margin-top:4px;background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer";
-    buttonElement.addEventListener("click", button.onClick);
-    element.append(buttonElement);
+  const heading = document.createElement("strong");
+  heading.textContent = title;
+  heading.style.fontSize = "16px";
+  const description = document.createElement("div");
+  description.textContent = text;
+  const actions = document.createElement("div");
+  actions.style.cssText =
+    "display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px";
+  actions.append(...buttons.map(createButton), createCredit());
+  notice.append(heading, description, actions);
+
+  if (box) {
+    box.append(notice);
+  } else {
+    notice.style.cssText += `;position:fixed;bottom:16px;left:16px;z-index:2147483647;max-width:400px;border:1px solid ${accent};border-left-width:4px;border-radius:12px;background:var(--bgColor-default,#fff);box-shadow:0 8px 24px rgb(0 0 0 / 30%)`;
+    // GitHub can replace the body when it changes pages.
+    document.documentElement.append(notice);
   }
-
-  // GitHub can replace the body when it changes pages.
-  document.documentElement.append(element);
-  notice = { element, box };
+  if (buttons.length) pulse(notice, accent);
 };
 
-const hideNoticeOfClosedBox = () => {
-  if (!notice?.box || notice.box.isConnected) return;
-
-  const { element } = notice;
-  notice = null;
-  // Clicking Settings closes the box first, so the button has to outlive it.
-  setTimeout(() => element.remove(), 1000);
-};
-
-const openSettings = () => chrome.runtime.sendMessage({ type: "openOptions" });
+const openSettings = owner =>
+  chrome.runtime.sendMessage({ type: "openOptions", owner });
 
 const requestPendingReview = async pullRequest => {
   try {
@@ -104,7 +158,7 @@ const requestPendingReview = async pullRequest => {
       login: getLogin(),
     });
   } catch {
-    return { error: "Refresh the page and try again.", isOutdated: true };
+    return { isOutdated: true };
   }
 };
 
@@ -136,62 +190,124 @@ const handleField = async (field, box) => {
     );
   };
 
-  const loadingTimer = setTimeout(async () => {
-    if ((await isReplaceable()) && box.isConnected) {
-      showNotice("Loading the saved review summary. Don't submit yet.", {
-        box,
-      });
-    }
-  }, LOADING_NOTICE_DELAY_MS);
-  const { review, error, isOutdated } = await requestPendingReview(pullRequest);
-  clearTimeout(loadingTimer);
+  const addToken = () => {
+    openSettings(owner);
+    window.addEventListener("focus", load, { once: true });
+  };
 
-  const body = normalizeLineBreaks(review?.body ?? "");
-  const bodyHash = await hash(body);
-  if (!(await isReplaceable())) return;
+  const offerToken = () => {
+    showNotice({
+      title: "Created this review with gh api or another tool?",
+      text: `GitHub doesn't show a summary that was saved through its API. Add a read-only token for ${owner}, and it's filled in here.`,
+      box,
+      buttons: [
+        {
+          label: "Add token",
+          isPrimary: true,
+          onClick: addToken,
+        },
+        {
+          label: `Don't ask again for ${owner}`,
+          onClick: () => {
+            chrome.runtime.sendMessage({ type: "muteOwner", owner });
+            hideNotice();
+          },
+        },
+      ],
+    });
+  };
 
-  if (!box.isConnected) {
-    if (body || error) {
-      showNotice(
-        "The review box closed before its saved summary loaded. If you submitted the review, the summary is missing.",
-        { button: { label: "Dismiss", onClick: hideNotice } }
-      );
-    }
+  const load = async () => {
+    if (!field.isConnected) return;
 
-    return;
-  }
-
-  if (!field.isConnected) return;
-
-  hideNotice();
-  if (error) {
-    showNotice(
-      `Couldn't load the saved review summary. ${error} If you have one, submitting now loses it.`,
-      {
-        box,
-        button: !isOutdated && { label: "Settings", onClick: openSettings },
+    const loadingTimer = setTimeout(async () => {
+      if ((await isReplaceable()) && box.isConnected) {
+        showNotice({
+          title: "Loading your saved summary…",
+          text: "Don't submit yet.",
+          box,
+        });
       }
-    );
+    }, LOADING_NOTICE_DELAY_MS);
+    const { review, needsToken, error, isOutdated } =
+      await requestPendingReview(pullRequest);
+    clearTimeout(loadingTimer);
 
-    return;
-  }
-  if (!review) return;
+    const body = normalizeLineBreaks(review?.body ?? "");
+    const bodyHash = await hash(body);
+    if (!(await isReplaceable())) return;
 
-  const record = readRecord(key);
-  const wasClearedByUser =
-    !field.value &&
-    record?.isEdited &&
-    record.reviewId === review.id &&
-    record.textHash === bodyHash;
-  isFilled = true;
-  if (wasClearedByUser) return;
+    if (!box.isConnected) {
+      if (body || error || isOutdated) {
+        showNotice({
+          title: "Your saved summary didn't load in time",
+          text: "If you submitted the review, the summary is missing.",
+          tone: "warning",
+          buttons: [{ label: "Dismiss", onClick: hideNotice }],
+        });
+      }
 
-  if (field.value !== body) fill(field, body);
-  writeRecord(key, {
-    reviewId: review.id,
-    textHash: bodyHash,
-    isEdited: false,
-  });
+      return;
+    }
+
+    if (!field.isConnected) return;
+
+    hideNotice();
+    if (needsToken) {
+      offerToken();
+
+      return;
+    }
+    if (isOutdated) {
+      showNotice({
+        title: "The extension was updated",
+        text: "Refresh the page before you submit, so your saved summary isn't lost.",
+        tone: "warning",
+        box,
+        buttons: [
+          {
+            label: "Refresh page",
+            isPrimary: true,
+            onClick: () => location.reload(),
+          },
+        ],
+      });
+
+      return;
+    }
+    if (error) {
+      showNotice({
+        title: "Couldn't load your saved summary",
+        text: `${error} If you saved a summary, submitting now erases it.`,
+        tone: "warning",
+        box,
+        buttons: [
+          { label: "Open settings", isPrimary: true, onClick: addToken },
+        ],
+      });
+
+      return;
+    }
+    if (!review) return;
+
+    const record = readRecord(key);
+    const wasClearedByUser =
+      !field.value &&
+      record?.isEdited &&
+      record.reviewId === review.id &&
+      record.textHash === bodyHash;
+    isFilled = true;
+    if (wasClearedByUser) return;
+
+    if (field.value !== body) fill(field, body);
+    writeRecord(key, {
+      reviewId: review.id,
+      textHash: bodyHash,
+      isEdited: false,
+    });
+  };
+
+  await load();
 };
 
 let isCheckScheduled = false;
@@ -202,7 +318,6 @@ const scheduleCheck = () => {
 
   requestAnimationFrame(() => {
     isCheckScheduled = false;
-    hideNoticeOfClosedBox();
     const box = findReviewBox();
     const field = box?.querySelector("textarea");
     if (!field || handledFields.has(field)) return;

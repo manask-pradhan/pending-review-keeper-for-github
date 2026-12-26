@@ -4,38 +4,72 @@ const tokenInput = document.getElementById("token");
 const createTokenLink = document.getElementById("create-token");
 const saveButton = document.getElementById("save");
 const statusMessage = document.getElementById("status");
-const list = document.getElementById("owners");
+const ownerList = document.getElementById("owners");
+const mutedSection = document.getElementById("muted");
+const mutedList = document.getElementById("muted-owners");
 
-const getTokens = async () =>
-  (await chrome.storage.local.get("tokens")).tokens ?? {};
+const getSettings = () =>
+  chrome.storage.local.get({ tokens: {}, mutedOwners: [] });
 
 const showStatus = (text, state) => {
   statusMessage.textContent = text;
   statusMessage.dataset.state = state;
 };
 
+const createItem = ({ owner, label, description, onClick }) => {
+  const item = document.createElement("li");
+  const button = document.createElement("button");
+  button.textContent = label;
+  button.ariaLabel = description;
+  button.addEventListener("click", onClick);
+  item.append(owner, button);
+
+  return item;
+};
+
+const removeToken = async owner => {
+  const { tokens } = await getSettings();
+  delete tokens[owner];
+  await chrome.storage.local.set({ tokens });
+  showStatus(`Removed the token for ${owner}.`, "success");
+};
+
+const unmuteOwner = async owner => {
+  const { mutedOwners } = await getSettings();
+  await chrome.storage.local.set({
+    mutedOwners: mutedOwners.filter(mutedOwner => mutedOwner !== owner),
+  });
+};
+
 const render = async () => {
-  const owners = Object.keys(await getTokens()).sort();
+  const { tokens, mutedOwners } = await getSettings();
 
-  list.replaceChildren(
-    ...owners.map(owner => {
-      const item = document.createElement("li");
-      const removeButton = document.createElement("button");
-      removeButton.textContent = "Remove";
-      removeButton.ariaLabel = `Remove the token for ${owner}`;
-      removeButton.addEventListener("click", async () => {
-        const tokens = await getTokens();
-        delete tokens[owner];
-        await chrome.storage.local.set({ tokens });
-        showStatus(`Removed the token for ${owner}.`, "success");
-        render();
-      });
-      item.append(owner, removeButton);
-
-      return item;
-    })
+  ownerList.replaceChildren(
+    ...Object.keys(tokens)
+      .sort()
+      .map(owner =>
+        createItem({
+          owner,
+          label: "Remove",
+          description: `Remove the token for ${owner}`,
+          onClick: () => removeToken(owner),
+        })
+      )
+  );
+  mutedSection.hidden = !mutedOwners.length;
+  mutedList.replaceChildren(
+    ...mutedOwners.sort().map(owner =>
+      createItem({
+        owner,
+        label: "Turn on",
+        description: `Turn on for ${owner}`,
+        onClick: () => unmuteOwner(owner),
+      })
+    )
   );
 };
+
+ownerInput.value = new URLSearchParams(location.search).get("owner") ?? "";
 
 createTokenLink.addEventListener("click", event => {
   if (!ownerInput.reportValidity()) {
@@ -75,10 +109,10 @@ form.addEventListener("submit", async event => {
     return;
   }
 
-  const tokens = await getTokens();
+  const { tokens } = await getSettings();
   await chrome.storage.local.set({ tokens: { ...tokens, [owner]: token } });
+  await unmuteOwner(owner);
   form.reset();
-  render();
   if (isVerified) {
     showStatus(
       `Saved for ${owner}. It can read pull requests as ${login}.`,
@@ -92,4 +126,5 @@ form.addEventListener("submit", async event => {
   }
 });
 
+chrome.storage.onChanged.addListener(render);
 render();

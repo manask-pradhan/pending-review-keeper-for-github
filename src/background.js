@@ -16,11 +16,19 @@ const PENDING_REVIEW_QUERY = `
 const getToken = async owner => {
   const { tokens = {} } = await chrome.storage.local.get("tokens");
   const key = owner.toLowerCase();
-  if (!Object.hasOwn(tokens, key)) {
-    throw new Error(`No token is saved for "${owner}".`);
-  }
 
-  return tokens[key];
+  return Object.hasOwn(tokens, key) ? tokens[key] : null;
+};
+
+const getMutedOwners = async () =>
+  (await chrome.storage.local.get("mutedOwners")).mutedOwners ?? [];
+
+const isMuted = async owner =>
+  (await getMutedOwners()).includes(owner.toLowerCase());
+
+const muteOwner = async ({ owner }) => {
+  const owners = new Set(await getMutedOwners()).add(owner.toLowerCase());
+  await chrome.storage.local.set({ mutedOwners: [...owners] });
 };
 
 const fetchFromGithub = async (token, path, options) => {
@@ -45,6 +53,8 @@ const fetchFromGithub = async (token, path, options) => {
 
 const fetchPendingReview = async ({ owner, repo, number, login }) => {
   const token = await getToken(owner);
+  if (!token) return { needsToken: !(await isMuted(owner)) };
+
   const { data, errors } = await fetchFromGithub(token, "/graphql", {
     method: "POST",
     body: JSON.stringify({
@@ -61,7 +71,7 @@ const fetchPendingReview = async ({ owner, repo, number, login }) => {
     );
   }
 
-  return repository.pullRequest.reviews.nodes[0] ?? null;
+  return { review: repository.pullRequest.reviews.nodes[0] ?? null };
 };
 
 // Anyone can read public repositories, so only a private one shows what the token allows.
@@ -107,16 +117,14 @@ const describeError = ({ name, message }) => {
   return message.endsWith(".") ? message : `${message}.`;
 };
 
-const HANDLERS = {
-  fetchPendingReview: async message => ({
-    review: await fetchPendingReview(message),
-  }),
-  checkToken,
-};
+const HANDLERS = { fetchPendingReview, checkToken, muteOwner };
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === "openOptions") {
-    chrome.runtime.openOptionsPage();
+    const query = new URLSearchParams({ owner: message.owner });
+    chrome.tabs.create({
+      url: chrome.runtime.getURL(`src/options.html?${query}`),
+    });
 
     return false;
   }

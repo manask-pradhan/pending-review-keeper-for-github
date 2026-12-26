@@ -33,7 +33,8 @@ whose pull requests you review.
 5. Click **Generate token** and copy it. GitHub shows it only once.
 6. Paste it in the extension's settings and click **Save token**. The extension checks the token before it saves it.
 
-An organization may have to approve the token before it works for its private repositories.
+An organization may have to approve the token before it works for its private repositories. If you're an outside
+collaborator, GitHub doesn't let this kind of token reach the organization's repositories.
 
 ### 3. Refresh GitHub
 
@@ -63,7 +64,9 @@ To hear about new versions, click **Watch → Custom → Releases** on the repos
 - Text you typed or edited is left alone. If the box still has an older summary that the extension filled in, it's
   updated to the latest one.
 - If you clear the box, it stays empty until the saved summary changes or you start a new review.
-- A notice tells you when the summary is still loading or couldn't be loaded.
+- The review box tells you when the summary is still loading or couldn't be loaded.
+- If there's no token for an owner, the box offers to add one. You can turn that off for each owner, and on
+  again in the settings.
 - If GitHub renames the box, the extension stops filling it and shows no notice.
 
 ## Privacy and security

@@ -92,8 +92,14 @@
 
       <section>
         <h2 id="saved-tokens">Saved tokens</h2>
-        <ul id="owners" aria-labelledby="saved-tokens"></ul>
+        <ul id="owners" class="owners" aria-labelledby="saved-tokens"></ul>
         <p class="empty">No tokens yet. Add one for each owner you review.</p>
+      </section>
+
+      <section id="muted" hidden>
+        <h2 id="turned-off">Turned off</h2>
+        <p class="note">The review box doesn't offer to add a token for:</p>
+        <ul id="muted-owners" class="owners" aria-labelledby="turned-off"></ul>
       </section>
 
       <footer>

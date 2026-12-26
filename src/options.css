@@ -212,12 +212,12 @@ button {
   color: var(--danger);
 }
 
-#owners {
+.owners {
   padding: 0;
   list-style: none;
 }
 
-#owners li {
+.owners li {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -227,18 +227,26 @@ button {
   overflow-wrap: anywhere;
 }
 
-#owners li + li {
+.owners li + li {
   border-top: 1px solid var(--border);
 }
 
-#owners button {
+.owners button {
   padding: 4px 12px;
-  color: var(--danger);
   font-size: 13px;
+}
+
+#owners button {
+  color: var(--danger);
 }
 
 #owners button:hover {
   border-color: var(--danger);
+}
+
+.note {
+  padding: 16px 24px 4px;
+  color: var(--muted);
 }
 
 .empty {

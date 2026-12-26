@@ -9,6 +9,7 @@ for that. The developer has no server and never receives any of your data.
 
 - **GitHub tokens and the owner names you save them for.** They stay in your browser profile, unencrypted, and the script
   that runs on GitHub's pages can't read them.
+- **The owners you chose "Don't ask again" for.** They're kept with the tokens.
 - **A small record for each pull request where it filled in a summary:** the review's ID, a hash of the summary, and
   whether you edited the text. It's kept in the browser's storage for `github.com` and doesn't hold the summary itself.
 
@@ -30,6 +31,7 @@ GitHub handles the data it receives under its own
 
 - **Tokens:** click **Remove** in the extension's settings, or uninstall the extension. You can also revoke a token in your
   GitHub settings.
+- **"Don't ask again" choices:** click **Turn on** in the extension's settings, or uninstall the extension.
 - **Records:** clear the site data for `github.com` in your browser. This also signs you out of GitHub.
 
 ## Questions
