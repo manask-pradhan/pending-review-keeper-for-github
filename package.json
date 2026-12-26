@@ -17,7 +17,7 @@
     "playwright:run": "yarn typecheck && playwright test -c playwright-tests",
     "playwright:ui": "yarn playwright:run --ui",
     "playwright:debug": "yarn playwright:run --debug",
-    "lint": "eslint playwright-tests",
+    "lint": "eslint .",
     "typecheck": "tsc -p playwright-tests",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
@@ -29,6 +29,7 @@
     "@types/node": "24.19.2",
     "eslint": "10.16.0",
     "eslint-plugin-playwright": "2.12.2",
+    "globals": "17.15.1",
     "husky": "9.1.7",
     "prettier": "3.2.5",
     "typescript": "6.0.3",
