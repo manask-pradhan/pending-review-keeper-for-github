@@ -9,7 +9,11 @@ that, [the saved summary is erased](https://github.com/orgs/community/discussion
 This extension fills the "Finish your review" box with the saved summary, so you can read it, edit it and submit it as
 usual.
 
-## Install
+## Set it up
+
+You need Chrome or another Chromium browser, such as Brave.
+
+### 1. Install the extension
 
 1. Download or clone this repository:
 
@@ -17,11 +21,44 @@ usual.
    git clone https://github.com/manask-pradhan/pending-review-keeper-for-github.git
    ```
 
-2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the repository's folder.
-3. [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new) for each owner (organization or
-   user) whose pull requests you review. Give it only **Pull requests: Read-only** and an expiry date.
-4. Open the extension's **Details → Extension options** and save each token with its owner's name.
-5. Refresh the GitHub tabs that are already open.
+2. Open `chrome://extensions` and turn on **Developer mode**.
+3. Click **Load unpacked** and pick the repository's folder, the one with `manifest.json` in it.
+
+Keep the folder where it is. The browser loads the extension from there, and moving it means setting it up again.
+
+### 2. Add a token
+
+The extension needs a read-only token to find your pending review. Do this once for each owner (organization or user)
+whose pull requests you review.
+
+1. On `chrome://extensions`, open the extension's **Details → Extension options**.
+2. Enter the owner's name, for example `octocat` for `github.com/octocat/hello`.
+3. Click **Create token on GitHub**. The owner, the permission and a 90-day expiry date are filled in for you.
+4. On GitHub, choose the repositories under **Repository access**, and check that **Pull requests** is **Read-only**.
+5. Click **Generate token** and copy it. GitHub shows it only once.
+6. Paste it in the extension's settings and click **Save token**. The extension checks the token before it saves it.
+
+An organization may have to approve the token before it works for its private repositories.
+
+### 3. Refresh GitHub
+
+Refresh the GitHub tabs that were already open.
+
+## Use it
+
+1. Create a pending review with a summary. Leaving out `event` keeps it pending:
+
+   ```sh
+   gh api repos/<owner>/<repo>/pulls/<number>/reviews -f body="My review summary"
+   ```
+
+2. Open the pull request and click **Submit review**. The box already has your summary.
+3. Edit it if you want, choose **Comment**, **Approve** or **Request changes**, and submit.
+
+## Update it
+
+Run `git pull` in the repository's folder, click the reload icon on `chrome://extensions` and refresh GitHub. Your tokens
+stay saved.
 
 ## How it behaves
 
@@ -57,13 +94,8 @@ You need Chrome, Node.js 24 or later and Yarn 1. The extension is plain JavaScri
 
 ### Try a change
 
-1. Install the extension as above, with a token for a repository you can test in.
-2. Create a pending review with a summary:
-
-   ```sh
-   gh api repos/<owner>/<repo>/pulls/<number>/reviews -f body="Testing the review summary"
-   ```
-
+1. Set up the extension as above, with a token for a repository you can test in.
+2. Create a pending review there, as in [Use it](#use-it).
 3. Click the reload icon on `chrome://extensions`, refresh the pull request and open the review box.
 
 ### Run the test
