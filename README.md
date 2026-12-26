@@ -72,7 +72,6 @@ One Playwright test covers the main flow. It loads the extension in a separate C
 box and stand-in API answers, so it needs no token and sends nothing to GitHub.
 
 ```sh
-cd playwright-tests
 yarn install
 yarn playwright install chromium
 yarn playwright:run
@@ -82,8 +81,9 @@ yarn format
 
 ## Contributing
 
-Bug reports and pull requests are welcome. Before you open a pull request, run the test, the linter and the formatter.
-Never put a token in an issue, a screenshot or a commit.
+Bug reports and pull requests are welcome. Work on a branch: `yarn install` adds Git hooks that block commits and pushes
+to `main`. Before you open a pull request, run the test, the linter and the formatter. Never put a token in an issue, a
+screenshot or a commit.
 
 ## Author
 
