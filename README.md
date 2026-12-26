@@ -11,17 +11,21 @@ usual.
 
 ## Install
 
-1. Download or clone this repository:
-
-   ```sh
-   git clone https://github.com/manask-pradhan/pending-review-keeper-for-github.git
-   ```
-
-2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the repository's folder.
+1. Download `pending-review-keeper.zip` from the [latest release](https://github.com/manask-pradhan/pending-review-keeper-for-github/releases/latest) and unzip it.
+2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the unzipped
+   `pending-review-keeper` folder. Keep it there, because the browser loads the extension from that folder.
 3. [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new) for each owner (organization or
    user) whose pull requests you review. Give it only **Pull requests: Read-only** and an expiry date.
 4. Open the extension's **Details → Extension options** and save each token with its owner's name.
 5. Refresh the GitHub tabs that are already open.
+
+## Update
+
+1. Download the zip from the [latest release](https://github.com/manask-pradhan/pending-review-keeper-for-github/releases/latest) and unzip it.
+2. Replace the old `pending-review-keeper` folder with the new one, in the same place, so your tokens stay saved.
+3. Click the reload icon on `chrome://extensions` and refresh GitHub.
+
+To hear about new versions, click **Watch → Custom → Releases** on the repository's page.
 
 ## How it behaves
 
@@ -57,7 +61,8 @@ You need Chrome, Node.js 24 or later and Yarn 1. The extension is plain JavaScri
 
 ### Try a change
 
-1. Install the extension as above, with a token for a repository you can test in.
+1. Clone this repository and install the extension as above, but pick the cloned folder in **Load unpacked**. Add a token
+   for a repository you can test in.
 2. Create a pending review with a summary:
 
    ```sh
