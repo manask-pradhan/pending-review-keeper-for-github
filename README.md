@@ -11,7 +11,12 @@ usual.
 
 ## Install
 
-1. Download or clone this repository.
+1. Download or clone this repository:
+
+   ```sh
+   git clone https://github.com/manask-pradhan/pending-review-keeper-for-github.git
+   ```
+
 2. Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the repository's folder.
 3. [Create a fine-grained token](https://github.com/settings/personal-access-tokens/new) for each owner (organization or
    user) whose pull requests you review. Give it only **Pull requests: Read-only** and an expiry date.

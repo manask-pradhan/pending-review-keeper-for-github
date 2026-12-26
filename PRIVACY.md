@@ -31,4 +31,4 @@ GitHub handles the data it receives under its own
 
 ## Questions
 
-Open an issue in the project's repository. Never include a token.
+[Open an issue](https://github.com/manask-pradhan/pending-review-keeper-for-github/issues). Never include a token.

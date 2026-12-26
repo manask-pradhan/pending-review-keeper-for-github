@@ -4,6 +4,7 @@
   "short_name": "Review Keeper",
   "version": "1.1.0",
   "description": "Keeps your pending review's summary from being lost: fills it in when you open GitHub's \"Finish your review\" box.",
+  "homepage_url": "https://github.com/manask-pradhan/pending-review-keeper-for-github",
   "icons": {
     "16": "src/icons/icon-16.png",
     "32": "src/icons/icon-32.png",

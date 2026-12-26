@@ -1,9 +1,16 @@
 {
-  "name": "pending-review-keeper-playwright-tests",
+  "name": "pending-review-keeper-for-github-playwright-tests",
   "version": "1.0.0",
   "private": true,
   "license": "MIT",
   "author": "Manas Kumar Pradhan (https://github.com/manask-pradhan)",
+  "homepage": "https://github.com/manask-pradhan/pending-review-keeper-for-github#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/manask-pradhan/pending-review-keeper-for-github.git",
+    "directory": "playwright-tests"
+  },
+  "bugs": "https://github.com/manask-pradhan/pending-review-keeper-for-github/issues",
   "engines": {
     "node": ">=24"
   },
