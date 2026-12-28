@@ -25,9 +25,18 @@ const showStatus = (text, state, element = statusMessage) => {
 
 const clearClassicStatus = () => showStatus("", "", classicStatusMessage);
 
-const createItem = ({ owner, label, description, onClick }) => {
+const createItem = ({
+  owner,
+  label,
+  description,
+  itemTestId,
+  buttonTestId,
+  onClick,
+}) => {
   const item = document.createElement("li");
+  item.dataset.testid = itemTestId;
   const button = document.createElement("button");
+  button.dataset.testid = buttonTestId;
   button.textContent = label;
   button.ariaLabel = description;
   button.addEventListener("click", onClick);
@@ -74,6 +83,8 @@ const render = async () => {
           owner,
           label: "Remove",
           description: `Remove the token for ${owner}`,
+          itemTestId: "saved-token-item",
+          buttonTestId: "remove-token-button",
           onClick: () => removeToken(owner),
         })
       )
@@ -84,6 +95,8 @@ const render = async () => {
         owner: "All other owners (classic token)",
         label: "Remove",
         description: "Remove the classic token",
+        itemTestId: "saved-token-item",
+        buttonTestId: "remove-classic-token-button",
         onClick: removeClassicToken,
       })
     );
@@ -95,6 +108,8 @@ const render = async () => {
         owner,
         label: "Turn on",
         description: `Turn on for ${owner}`,
+        itemTestId: "turned-off-owner-item",
+        buttonTestId: "turn-on-owner-button",
         onClick: () => unmuteOwner(owner),
       })
     )

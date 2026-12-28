@@ -75,9 +75,10 @@ const hideNotice = () => {
   notice = null;
 };
 
-const createButton = ({ label, onClick, isPrimary }) => {
+const createButton = ({ label, testId, onClick, isPrimary }) => {
   const button = document.createElement("button");
   button.type = "button";
+  button.dataset.testid = testId;
   button.textContent = label;
   button.style.cssText = `padding:4px 12px;border:0;border-radius:6px;font:inherit;cursor:pointer;${
     isPrimary
@@ -123,6 +124,7 @@ const showNotice = ({ title, text, tone = "info", buttons = [], box }) => {
 
   const { background, accent } = TONES[tone];
   notice = document.createElement("div");
+  notice.dataset.testid = "pending-review-keeper-notice";
   notice.setAttribute("role", tone === "warning" ? "alert" : "status");
   notice.style.cssText = `flex:none;padding:16px;border-left:4px solid ${accent};background:${background};color:var(--fgColor-default,#1f2328);font:14px/1.5 system-ui`;
 
@@ -208,11 +210,13 @@ const handleField = async (field, box) => {
       buttons: [
         {
           label: "Add token",
+          testId: "pending-review-keeper-add-token-button",
           isPrimary: true,
           onClick: addToken,
         },
         {
           label: `Don't ask again for ${owner}`,
+          testId: "pending-review-keeper-dont-ask-again-button",
           onClick: muteOwner,
         },
       ],
@@ -245,7 +249,13 @@ const handleField = async (field, box) => {
           title: "Your saved summary didn't load in time",
           text: "If you submitted the review, the summary is missing.",
           tone: "warning",
-          buttons: [{ label: "Dismiss", onClick: hideNotice }],
+          buttons: [
+            {
+              label: "Dismiss",
+              testId: "pending-review-keeper-dismiss-button",
+              onClick: hideNotice,
+            },
+          ],
         });
       }
 
@@ -269,6 +279,7 @@ const handleField = async (field, box) => {
         buttons: [
           {
             label: "Refresh page",
+            testId: "pending-review-keeper-refresh-page-button",
             isPrimary: true,
             onClick: () => location.reload(),
           },
@@ -284,8 +295,17 @@ const handleField = async (field, box) => {
         tone: "warning",
         box,
         buttons: [
-          { label: "Open settings", isPrimary: true, onClick: addToken },
-          { label: `Turn off for ${owner}`, onClick: muteOwner },
+          {
+            label: "Open settings",
+            testId: "pending-review-keeper-open-settings-button",
+            isPrimary: true,
+            onClick: addToken,
+          },
+          {
+            label: `Turn off for ${owner}`,
+            testId: "pending-review-keeper-turn-off-button",
+            onClick: muteOwner,
+          },
         ],
       });
 

@@ -1,15 +1,20 @@
-import { PULL_REQUEST_SELECTORS } from "@selectors";
+import {
+  NOTICE_SELECTORS,
+  PULL_REQUEST_SELECTORS,
+  SETTINGS_SELECTORS,
+} from "@selectors";
 
 import type { Locator, Page } from "@playwright/test";
 
 export default class ExtensionPage {
   readonly owners: Locator;
+  readonly ownerItems: Locator;
   readonly turnedOffOwners: Locator;
-  readonly classicTokenHeading: Locator;
+  readonly tokenStatus: Locator;
   readonly classicTokenWarning: Locator;
   readonly classicTokenStatus: Locator;
+  readonly notice: Locator;
   readonly addTokenButton: Locator;
-  readonly errorNotice: Locator;
   readonly openBoxButton: Locator;
   readonly cancelButton: Locator;
   readonly submitButton: Locator;
@@ -20,20 +25,20 @@ export default class ExtensionPage {
     private readonly page: Page,
     private readonly settingsUrl: string
   ) {
-    const classicTokenTitle = "Outside collaborator, or can't get approval?";
-    this.owners = page.getByRole("list", { name: "Saved tokens" });
-    this.turnedOffOwners = page.getByRole("list", { name: "Turned off" });
-    this.classicTokenHeading = page.getByRole("heading", {
-      name: classicTokenTitle,
-    });
-    this.classicTokenWarning = page.getByText(
-      "A classic token is much more powerful."
+    this.owners = page.getByTestId(SETTINGS_SELECTORS.savedTokensList);
+    this.ownerItems = page.getByTestId(SETTINGS_SELECTORS.savedTokenItem);
+    this.turnedOffOwners = page.getByTestId(
+      SETTINGS_SELECTORS.turnedOffOwnersList
     );
-    this.classicTokenStatus = page
-      .getByRole("form", { name: classicTokenTitle })
-      .getByRole("status");
-    this.addTokenButton = page.getByRole("button", { name: "Add token" });
-    this.errorNotice = page.getByRole("alert");
+    this.tokenStatus = page.getByTestId(SETTINGS_SELECTORS.tokenStatus);
+    this.classicTokenWarning = page.getByTestId(
+      SETTINGS_SELECTORS.classicTokenWarning
+    );
+    this.classicTokenStatus = page.getByTestId(
+      SETTINGS_SELECTORS.classicTokenStatus
+    );
+    this.notice = page.getByTestId(NOTICE_SELECTORS.notice);
+    this.addTokenButton = page.getByTestId(NOTICE_SELECTORS.addTokenButton);
     this.openBoxButton = page.getByTestId(PULL_REQUEST_SELECTORS.openBoxButton);
     this.cancelButton = page.getByTestId(PULL_REQUEST_SELECTORS.cancelButton);
     this.submitButton = page.getByTestId(PULL_REQUEST_SELECTORS.submitButton);
@@ -47,32 +52,33 @@ export default class ExtensionPage {
 
   saveToken = async (owner: string, token: string) => {
     await this.openSettings();
-    await this.page.getByLabel("Enter the repository owner").fill(owner);
-    await this.page.getByLabel("Paste the token").fill(token);
-    await this.page.getByRole("button", { name: "Save token" }).click();
+    await this.page.getByTestId(SETTINGS_SELECTORS.ownerField).fill(owner);
+    await this.page.getByTestId(SETTINGS_SELECTORS.tokenField).fill(token);
+    await this.page.getByTestId(SETTINGS_SELECTORS.saveTokenButton).click();
   };
 
   openClassicTokenSteps = async () => {
     await this.openSettings();
-    await this.classicTokenHeading.click();
+    await this.page.getByTestId(SETTINGS_SELECTORS.classicTokenHeading).click();
   };
 
   saveClassicToken = async (token: string) => {
-    await this.page.getByLabel("Paste the classic token").fill(token);
-    await this.page.getByRole("button", { name: "Save classic token" }).click();
+    await this.page
+      .getByTestId(SETTINGS_SELECTORS.classicTokenField)
+      .fill(token);
+    await this.page
+      .getByTestId(SETTINGS_SELECTORS.saveClassicTokenButton)
+      .click();
   };
 
   removeClassicToken = () =>
-    this.page.getByRole("button", { name: "Remove the classic token" }).click();
+    this.page.getByTestId(SETTINGS_SELECTORS.removeClassicTokenButton).click();
 
-  stopAsking = (owner: string) =>
-    this.page
-      .getByRole("button", { name: `Don't ask again for ${owner}` })
-      .click();
+  stopAsking = () =>
+    this.page.getByTestId(NOTICE_SELECTORS.dontAskAgainButton).click();
 
-  turnOff = (owner: string) =>
-    this.page.getByRole("button", { name: `Turn off for ${owner}` }).click();
+  turnOff = () => this.page.getByTestId(NOTICE_SELECTORS.turnOffButton).click();
 
-  turnOn = (owner: string) =>
-    this.page.getByRole("button", { name: `Turn on for ${owner}` }).click();
+  turnOn = () =>
+    this.page.getByTestId(SETTINGS_SELECTORS.turnOnOwnerButton).click();
 }
