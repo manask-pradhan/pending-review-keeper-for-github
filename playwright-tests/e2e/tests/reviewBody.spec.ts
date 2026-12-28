@@ -4,9 +4,11 @@ import { expect } from "@playwright/test";
 import { ROUTES } from "@constants";
 import test from "@fixtures";
 import {
+  buildClassicToken,
   buildPullRequest,
   buildReview,
   buildToken,
+  mockClassicTokenCheck,
   mockPendingReview,
   mockTokenCheck,
 } from "@utils";
@@ -60,6 +62,65 @@ test.describe("Review body", () => {
       await extensionPage.reviewText.fill(editedText);
       await extensionPage.submitButton.click();
       await expect(extensionPage.submittedReview).toHaveText(editedText);
+    });
+  });
+
+  test("should fill in the saved body with a classic token", async ({
+    context,
+    extensionPage,
+    page,
+  }) => {
+    const pullRequest = buildPullRequest();
+    const token = buildClassicToken();
+    const review = buildReview();
+
+    await test.step("1: Paste a classic token and see its risk", async () => {
+      await mockClassicTokenCheck(context, "gist, repo");
+      await extensionPage.fillToken(pullRequest.owner, token);
+      await expect(extensionPage.classicTokenWarning).toBeVisible();
+    });
+
+    await test.step("2: Save the token for the owner", async () => {
+      await extensionPage.saveButton.click();
+      await expect(extensionPage.owners).toContainText(
+        pullRequest.owner.toLowerCase()
+      );
+    });
+
+    await test.step("3: Open the box and see the saved body", async () => {
+      await mockPendingReview(context, token, review);
+      await page.goto(ROUTES.pullRequest(pullRequest));
+      await extensionPage.openBoxButton.click();
+      await expect(extensionPage.reviewText).toHaveValue(review.body);
+    });
+
+    await test.step("4: Submit the review with that body", async () => {
+      await extensionPage.submitButton.click();
+      await expect(extensionPage.submittedReview).toHaveText(review.body);
+    });
+  });
+
+  test("should not save a classic token without the repo scope", async ({
+    context,
+    extensionPage,
+  }) => {
+    const { owner: rejectedOwner } = buildPullRequest();
+    const { owner: savedOwner } = buildPullRequest();
+
+    await test.step("1: Try a token without the scope and see why it fails", async () => {
+      await mockClassicTokenCheck(context, "gist, public_repo");
+      await extensionPage.saveToken(rejectedOwner, buildClassicToken());
+      await expect(extensionPage.saveStatus).toHaveText(
+        "Not saved. This token can't read private repositories, which needs the repo scope. For public ones, try a fine-grained token first."
+      );
+    });
+
+    await test.step("2: Save a token with the scope and see only that owner", async () => {
+      await mockClassicTokenCheck(context, "repo");
+      await extensionPage.saveToken(savedOwner, buildClassicToken());
+      await expect(extensionPage.owners.getByRole("listitem")).toContainText([
+        savedOwner.toLowerCase(),
+      ]);
     });
   });
 });

@@ -198,7 +198,7 @@ const handleField = async (field, box) => {
   const offerToken = () => {
     showNotice({
       title: "Created this review with gh api or another tool?",
-      text: `GitHub doesn't show a summary that was saved through its API. Add a read-only token for ${owner}, and it's filled in here.`,
+      text: `GitHub doesn't show a summary that was saved through its API. Add a token for ${owner}, and it's filled in here.`,
       box,
       buttons: [
         {

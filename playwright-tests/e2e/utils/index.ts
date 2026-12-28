@@ -31,6 +31,8 @@ export const buildPullRequest = (): PullRequest => ({
 
 export const buildToken = () => `github_pat_${faker.string.alphanumeric(40)}`;
 
+export const buildClassicToken = () => `ghp_${faker.string.alphanumeric(36)}`;
+
 export const buildReview = (): Review => ({
   id: faker.string.uuid(),
   body: `**${faker.lorem.sentence()}**\n\n- ${faker.lorem.sentence()}`,
@@ -65,6 +67,25 @@ export const mockTokenCheck = async (
   );
   await context.route(`${API_URL}/repos/${owner}/${repo}/pulls?*`, route =>
     route.fulfill({ json: [] })
+  );
+};
+
+export const mockClassicTokenCheck = async (
+  context: BrowserContext,
+  scopes: string
+) => {
+  await context.route(`${API_URL}/user`, route =>
+    route.fulfill({
+      headers: { "X-OAuth-Scopes": scopes },
+      json: { login: LOGIN },
+    })
+  );
+  await context.route(GRAPHQL_URL, route =>
+    route.fulfill({
+      json: {
+        data: { repositoryOwner: { repositories: { totalCount: 1 } } },
+      },
+    })
   );
 };
 

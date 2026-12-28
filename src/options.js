@@ -1,7 +1,11 @@
+const TOKEN_DESCRIPTION = `Reads my pending review. Powered by Pending Review Keeper for GitHub: ${chrome.runtime.getManifest().homepage_url}`;
+
 const form = document.getElementById("form");
 const ownerInput = document.getElementById("owner");
 const tokenInput = document.getElementById("token");
 const createTokenLink = document.getElementById("create-token");
+const classicTokenDetails = document.getElementById("classic-token");
+const createClassicTokenLink = document.getElementById("create-classic-token");
 const saveButton = document.getElementById("save");
 const statusMessage = document.getElementById("status");
 const ownerList = document.getElementById("owners");
@@ -31,7 +35,10 @@ const removeToken = async owner => {
   const { tokens } = await getSettings();
   delete tokens[owner];
   await chrome.storage.local.set({ tokens });
-  showStatus(`Removed the token for ${owner}.`, "success");
+  showStatus(
+    `Removed the token for ${owner}. It still works on GitHub until it expires or you delete it there.`,
+    "success"
+  );
 };
 
 const unmuteOwner = async owner => {
@@ -82,12 +89,25 @@ createTokenLink.addEventListener("click", event => {
   const url = new URL(createTokenLink.href);
   url.search = new URLSearchParams({
     name: `Pending Review Keeper - ${owner}`.slice(0, 40),
-    description: `Reads my pending review. Powered by Pending Review Keeper for GitHub: ${chrome.runtime.getManifest().homepage_url}`,
+    description: TOKEN_DESCRIPTION,
     target_name: owner,
     expires_in: 90,
     pull_requests: "read",
   });
   createTokenLink.href = url;
+});
+
+createClassicTokenLink.search = new URLSearchParams({
+  description: TOKEN_DESCRIPTION,
+  scopes: "repo",
+  default_expires_at: 90,
+});
+
+// Shows the risk to people who paste a classic token they already have.
+tokenInput.addEventListener("input", () => {
+  if (tokenInput.value.trim().startsWith("ghp_")) {
+    classicTokenDetails.open = true;
+  }
 });
 
 form.addEventListener("submit", async event => {
@@ -120,7 +140,7 @@ form.addEventListener("submit", async event => {
     );
   } else {
     showStatus(
-      `Saved for ${owner}, but not checked: it reaches no private repositories. If it should, check its repository access and approval on GitHub.`,
+      `Saved for ${owner}, but not checked: it reaches no private repositories. If it should, check on GitHub that the token has access and that the organization allows it.`,
       "warning"
     );
   }

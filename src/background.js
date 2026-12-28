@@ -13,6 +13,15 @@ const PENDING_REVIEW_QUERY = `
     }
   }`;
 
+const PRIVATE_REPOSITORIES_QUERY = `
+  query ($owner: String!) {
+    repositoryOwner(login: $owner) {
+      repositories(privacy: PRIVATE, ownerAffiliations: OWNER, first: 1) {
+        totalCount
+      }
+    }
+  }`;
+
 const getToken = async owner => {
   const { tokens = {} } = await chrome.storage.local.get("tokens");
   const key = owner.toLowerCase();
@@ -31,7 +40,7 @@ const muteOwner = async ({ owner }) => {
   await chrome.storage.local.set({ mutedOwners: [...owners] });
 };
 
-const fetchFromGithub = async (token, path, options) => {
+const requestGithub = async (token, path, options) => {
   const response = await fetch(`https://api.github.com${path}`, {
     headers: { Authorization: `Bearer ${token}` },
     signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -48,23 +57,32 @@ const fetchFromGithub = async (token, path, options) => {
     throw Object.assign(error, { status: response.status });
   }
 
-  return response.json();
+  return response;
+};
+
+const fetchFromGithub = async (token, path) =>
+  (await requestGithub(token, path)).json();
+
+const queryGithub = async (token, query, variables) => {
+  const response = await requestGithub(token, "/graphql", {
+    method: "POST",
+    body: JSON.stringify({ query, variables }),
+  });
+  const { data, errors } = await response.json();
+  if (errors?.length) throw new Error(errors[0].message);
+
+  return data;
 };
 
 const fetchPendingReview = async ({ owner, repo, number, login }) => {
   const token = await getToken(owner);
   if (!token) return { needsToken: !(await isMuted(owner)) };
 
-  const { data, errors } = await fetchFromGithub(token, "/graphql", {
-    method: "POST",
-    body: JSON.stringify({
-      query: PENDING_REVIEW_QUERY,
-      variables: { owner, repo, number },
-    }),
-  });
-  if (errors?.length) throw new Error(errors[0].message);
-
-  const { viewer, repository } = data;
+  const { viewer, repository } = await queryGithub(
+    token,
+    PENDING_REVIEW_QUERY,
+    { owner, repo, number }
+  );
   if (viewer.login !== login) {
     throw new Error(
       `The token for "${owner}" belongs to ${viewer.login}, not to the account you're signed in with.`
@@ -75,7 +93,29 @@ const fetchPendingReview = async ({ owner, repo, number, login }) => {
 };
 
 // Anyone can read public repositories, so only a private one shows what the token allows.
-const checkToken = async ({ owner, token }) => {
+const checkClassicToken = async ({ owner, token }) => {
+  const response = await requestGithub(token, "/user");
+  const { login } = await response.json();
+  const scopes = response.headers.get("X-OAuth-Scopes")?.split(", ") ?? [];
+  if (!scopes.includes("repo")) {
+    throw new Error(
+      "This token can't read private repositories, which needs the repo scope. For public ones, try a fine-grained token first."
+    );
+  }
+
+  const { repositoryOwner } = await queryGithub(
+    token,
+    PRIVATE_REPOSITORIES_QUERY,
+    { owner }
+  );
+  if (!repositoryOwner) {
+    throw new Error(`GitHub has no user or organization named "${owner}".`);
+  }
+
+  return { login, isVerified: repositoryOwner.repositories.totalCount > 0 };
+};
+
+const checkFineGrainedToken = async ({ owner, token }) => {
   const { login } = await fetchFromGithub(token, "/user");
   const repositories = await fetchFromGithub(
     token,
@@ -107,6 +147,11 @@ const checkToken = async ({ owner, token }) => {
 
   return { login, isVerified: true };
 };
+
+const checkToken = ({ owner, token }) =>
+  token.startsWith("ghp_")
+    ? checkClassicToken({ owner, token })
+    : checkFineGrainedToken({ owner, token });
 
 const describeError = ({ name, message }) => {
   if (name === "TimeoutError") {

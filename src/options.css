@@ -133,6 +133,23 @@ h3 {
   background: var(--attention-background);
 }
 
+details {
+  margin-top: 16px;
+}
+
+summary {
+  color: var(--accent);
+  cursor: pointer;
+}
+
+details p {
+  margin-top: 12px;
+}
+
+details .button {
+  margin-bottom: 0;
+}
+
 input {
   width: 100%;
   padding: 8px 12px;

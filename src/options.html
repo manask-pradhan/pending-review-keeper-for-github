@@ -11,8 +11,8 @@
       <header>
         <h1>Pending Review Keeper</h1>
         <p>
-          Fills GitHub's review box with your saved summary. It needs a
-          read-only token to find your pending review.
+          Fills GitHub's review box with your saved summary. It needs a token to
+          find your pending review.
         </p>
       </header>
 
@@ -69,17 +69,48 @@
                 GitHub shows the token only once. Don't add any other
                 permissions, because this extension doesn't need them.
               </p>
+              <details id="classic-token">
+                <summary>Outside collaborator, or can't get approval?</summary>
+                <p>
+                  You can use a classic token instead, also for another user's
+                  private repository. An organization has to allow it. The
+                  <strong>repo</strong> scope and a 90-day expiry date are
+                  selected for you. Don't add other scopes.
+                </p>
+                <p>
+                  If the organization uses single sign-on, authorize the token
+                  for it on GitHub, under <strong>Configure SSO</strong>, before
+                  you save it here.
+                </p>
+                <p class="attention">
+                  <strong>A classic token is much more powerful.</strong>
+                  It can read every repository you can open and change every one
+                  you can write to, in all your organizations. If you're an
+                  admin, it can also manage webhooks and teams. This extension
+                  only reads your pending review, but it stores the token
+                  unencrypted in this browser profile, and anyone who gets it
+                  can do more.
+                </p>
+                <a
+                  id="create-classic-token"
+                  class="button"
+                  href="https://github.com/settings/tokens/new"
+                  target="_blank"
+                  rel="noreferrer"
+                  >Create classic token on GitHub ↗</a
+                >
+              </details>
             </li>
             <li>
               <label for="token">Paste the token</label>
               <input
                 id="token"
                 type="password"
-                placeholder="github_pat_…"
+                placeholder="github_pat_… or ghp_…"
                 autocomplete="off"
                 required
-                pattern="\s*github_pat_\w+\s*"
-                title="Use a fine-grained token, which starts with github_pat_. Classic tokens can't be limited to pull requests."
+                pattern="\s*(github_pat|ghp)_\w+\s*"
+                title="Paste a personal access token, which starts with github_pat_ or ghp_."
               />
             </li>
           </ol>

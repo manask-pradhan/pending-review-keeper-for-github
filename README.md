@@ -23,8 +23,8 @@ Keep the folder where it is. The browser loads the extension from there, and mov
 
 ### 2. Add a token
 
-The extension needs a read-only token to find your pending review. Do this once for each owner (organization or user)
-whose pull requests you review.
+The extension needs a token to find your pending review. Do this once for each owner (organization or user) whose pull
+requests you review.
 
 1. On `chrome://extensions`, open the extension's **Details → Extension options**.
 2. Enter the owner's name, for example `octocat` for `github.com/octocat/hello`.
@@ -33,8 +33,23 @@ whose pull requests you review.
 5. Click **Generate token** and copy it. GitHub shows it only once.
 6. Paste it in the extension's settings and click **Save token**. The extension checks the token before it saves it.
 
-An organization may have to approve the token before it works for its private repositories. If you're an outside
-collaborator, GitHub doesn't let this kind of token reach the organization's repositories.
+An organization may have to approve the token before it works for its private repositories.
+
+#### If you can't use that token
+
+GitHub doesn't let fine-grained tokens reach repositories where you're an outside collaborator, or a collaborator on
+another user's private repository. An organization may also not approve yours. You can use a classic token instead, if
+the organization allows it:
+
+1. In step 2 of the settings, open **Outside collaborator, or can't get approval?** and click **Create classic token on
+   GitHub**. The `repo` scope and a 90-day expiry date are selected for you.
+2. Click **Generate token** and copy it. If the organization uses single sign-on, authorize the token for it under
+   **Configure SSO**.
+3. Save it in the extension's settings. You can save the same token for several owners.
+
+A classic token is much more powerful: it can read every repository you can open and change every one you can write to.
+If you're an admin, it can also manage webhooks and teams. The extension only reads your pending review, but use a
+fine-grained token wherever you can.
 
 ### 3. Refresh GitHub
 
@@ -73,7 +88,7 @@ To hear about new versions, click **Watch → Custom → Releases** on the repos
 
 - It runs only on `github.com` and asks only `api.github.com`. The policy in `manifest.json` makes Chrome block every
   other address for the parts that can read the tokens.
-- It only reads: it never submits or changes a review.
+- It only reads: it never submits or changes a review, even with a classic token that could.
 - It has no analytics, no dependencies and no remote code.
 - Tokens are stored unencrypted in your browser profile. The script that runs on GitHub's pages can't read them.
 - The extension keeps a hash of the summary it filled in, not the text. GitHub itself keeps the box's text as a draft.

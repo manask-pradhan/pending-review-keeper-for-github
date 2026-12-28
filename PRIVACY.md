@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 27 December 2026
+Last updated: 28 December 2026
 
 Pending Review Keeper for GitHub fills GitHub's review box with the summary of your own pending review. It uses data only
 for that. The developer has no server and never receives any of your data.
@@ -20,7 +20,9 @@ your token, the repository's owner and name, and the pull request's number to Gi
 returns your username and your pending review, and the extension puts the summary in the box.
 
 When you save a token, the extension uses it to ask GitHub which account it belongs to, which private repositories it
-reaches, and whether it can read pull requests in one of them. It shows you the result and doesn't store those answers.
+reaches, and whether it can read pull requests in one of them. For a classic token, it asks instead for the account, the
+token's scopes and the number of the owner's private repositories it reaches. It shows you the result and doesn't store
+those answers.
 
 Nothing is sent anywhere else. There are no analytics, ads or trackers, and no data is sold or shared.
 
