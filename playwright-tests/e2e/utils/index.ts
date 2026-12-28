@@ -1,3 +1,5 @@
+import { setTimeout } from "node:timers/promises";
+
 import { faker } from "@faker-js/faker";
 import { chromium, expect } from "@playwright/test";
 
@@ -103,9 +105,11 @@ export const trackRequestedOwners = (context: BrowserContext) => {
 export const mockPendingReview = (
   context: BrowserContext,
   token: string,
-  review: Review
+  review: Review,
+  delayMs = 0
 ) =>
-  context.route(GRAPHQL_URL, route => {
+  context.route(GRAPHQL_URL, async route => {
+    await setTimeout(delayMs);
     if (route.request().headers().authorization !== `Bearer ${token}`) {
       return route.fulfill({ status: 401 });
     }

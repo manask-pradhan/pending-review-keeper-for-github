@@ -110,6 +110,47 @@ test.describe("Review body", () => {
     });
   });
 
+  test("should show the loading notice only when GitHub is slow", async ({
+    context,
+    extensionPage,
+    page,
+  }) => {
+    const pullRequest = buildPullRequest();
+    const token = buildToken();
+    const review = buildReview();
+    const slowReview = buildReview();
+
+    await test.step("1: Save a token for the owner", async () => {
+      await mockTokenCheck(context, pullRequest);
+      await extensionPage.saveToken(pullRequest.owner, token);
+      await expect(extensionPage.owners).toContainText(
+        pullRequest.owner.toLowerCase()
+      );
+    });
+
+    await test.step("2: See the saved body after a usual wait, without a notice", async () => {
+      await mockPendingReview(context, token, review, 1_000);
+      await page.goto(ROUTES.pullRequest(pullRequest));
+      let hasShownNotice = false;
+      extensionPage.notice.waitFor().then(
+        () => (hasShownNotice = true),
+        () => {}
+      );
+      await extensionPage.openBoxButton.click();
+      await expect(extensionPage.reviewText).toHaveValue(review.body);
+      expect(hasShownNotice).toBe(false);
+    });
+
+    await test.step("3: See the notice during a longer wait, then the saved body", async () => {
+      await mockPendingReview(context, token, slowReview, 4_000);
+      await page.goto(ROUTES.pullRequest(pullRequest));
+      await extensionPage.openBoxButton.click();
+      await expect(extensionPage.notice).toContainText("Don't submit yet.");
+      await expect(extensionPage.reviewText).toHaveValue(slowReview.body);
+      await expect(extensionPage.notice).toBeHidden();
+    });
+  });
+
   test("should use one classic token for every owner", async ({
     context,
     extensionPage,

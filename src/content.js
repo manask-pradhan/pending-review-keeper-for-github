@@ -1,6 +1,7 @@
 const DIALOG_TITLES = ["Finish your review", "Finish your comments"];
 const RECORD_KEY_PREFIX = "pending-review-keeper:";
-const LOADING_NOTICE_DELAY_MS = 500;
+// GitHub usually answers in under a second, and a shorter delay makes the notice blink.
+const LOADING_NOTICE_DELAY_MS = 2_000;
 
 // Read now, because an outdated script can't ask for it later.
 const { name: EXTENSION_NAME, homepage_url: HOMEPAGE_URL } =
