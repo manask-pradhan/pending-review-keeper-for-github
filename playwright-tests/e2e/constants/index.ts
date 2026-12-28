@@ -11,6 +11,7 @@ export const PULL_REQUEST_PAGE = resolve(
 export const LOGIN = "octocat";
 
 export const GITHUB_URL = "https://github.com";
+export const REPOSITORY_URL = `${GITHUB_URL}/manask-pradhan/pending-review-keeper-for-github`;
 export const API_URL = "https://api.github.com";
 export const GRAPHQL_URL = `${API_URL}/graphql`;
 

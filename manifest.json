@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Pending Review Keeper for GitHub",
   "short_name": "Review Keeper",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Keeps your pending review's summary from being lost: fills it in when you open GitHub's \"Finish your review\" box.",
   "homepage_url": "https://github.com/manask-pradhan/pending-review-keeper-for-github",
   "icons": {
@@ -13,6 +13,7 @@
   },
   "permissions": ["storage"],
   "host_permissions": ["https://api.github.com/*"],
+  "action": { "default_title": "Settings · Pending Review Keeper for GitHub" },
   "background": { "service_worker": "src/background.js" },
   "content_scripts": [
     { "matches": ["https://github.com/*"], "js": ["src/content.js"] }

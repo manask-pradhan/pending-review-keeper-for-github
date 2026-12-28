@@ -1,6 +1,7 @@
 const DIALOG_TITLES = ["Finish your review", "Finish your comments"];
 const RECORD_KEY_PREFIX = "pending-review-keeper:";
-const LOADING_NOTICE_DELAY_MS = 500;
+// GitHub usually answers in under a second, and a shorter delay makes the notice blink.
+const LOADING_NOTICE_DELAY_MS = 2_000;
 
 // Read now, because an outdated script can't ask for it later.
 const { name: EXTENSION_NAME, homepage_url: HOMEPAGE_URL } =
@@ -75,9 +76,10 @@ const hideNotice = () => {
   notice = null;
 };
 
-const createButton = ({ label, onClick, isPrimary }) => {
+const createButton = ({ label, testId, onClick, isPrimary }) => {
   const button = document.createElement("button");
   button.type = "button";
+  button.dataset.testid = testId;
   button.textContent = label;
   button.style.cssText = `padding:4px 12px;border:0;border-radius:6px;font:inherit;cursor:pointer;${
     isPrimary
@@ -123,6 +125,7 @@ const showNotice = ({ title, text, tone = "info", buttons = [], box }) => {
 
   const { background, accent } = TONES[tone];
   notice = document.createElement("div");
+  notice.dataset.testid = "pending-review-keeper-notice";
   notice.setAttribute("role", tone === "warning" ? "alert" : "status");
   notice.style.cssText = `flex:none;padding:16px;border-left:4px solid ${accent};background:${background};color:var(--fgColor-default,#1f2328);font:14px/1.5 system-ui`;
 
@@ -170,6 +173,7 @@ const handleField = async (field, box) => {
   const { owner, repo, number } = pullRequest;
   const key = `${RECORD_KEY_PREFIX}${owner}/${repo}/${number}`;
   let isFilled = false;
+  let isTurnedOff = false;
 
   field.addEventListener("input", () => {
     hideNotice();
@@ -195,23 +199,28 @@ const handleField = async (field, box) => {
     window.addEventListener("focus", load, { once: true });
   };
 
+  const muteOwner = () => {
+    isTurnedOff = true;
+    chrome.runtime.sendMessage({ type: "muteOwner", owner });
+    hideNotice();
+  };
+
   const offerToken = () => {
     showNotice({
       title: "Created this review with gh api or another tool?",
-      text: `GitHub doesn't show a summary that was saved through its API. Add a read-only token for ${owner}, and it's filled in here.`,
+      text: `GitHub doesn't show a summary that was saved through its API. Add a token for ${owner}, and it's filled in here.`,
       box,
       buttons: [
         {
           label: "Add token",
+          testId: "pending-review-keeper-add-token-button",
           isPrimary: true,
           onClick: addToken,
         },
         {
           label: `Don't ask again for ${owner}`,
-          onClick: () => {
-            chrome.runtime.sendMessage({ type: "muteOwner", owner });
-            hideNotice();
-          },
+          testId: "pending-review-keeper-dont-ask-again-button",
+          onClick: muteOwner,
         },
       ],
     });
@@ -221,7 +230,7 @@ const handleField = async (field, box) => {
     if (!field.isConnected) return;
 
     const loadingTimer = setTimeout(async () => {
-      if ((await isReplaceable()) && box.isConnected) {
+      if ((await isReplaceable()) && !isTurnedOff && box.isConnected) {
         showNotice({
           title: "Loading your saved summary…",
           text: "Don't submit yet.",
@@ -235,7 +244,7 @@ const handleField = async (field, box) => {
 
     const body = normalizeLineBreaks(review?.body ?? "");
     const bodyHash = await hash(body);
-    if (!(await isReplaceable())) return;
+    if (!(await isReplaceable()) || isTurnedOff) return;
 
     if (!box.isConnected) {
       if (body || error || isOutdated) {
@@ -243,7 +252,13 @@ const handleField = async (field, box) => {
           title: "Your saved summary didn't load in time",
           text: "If you submitted the review, the summary is missing.",
           tone: "warning",
-          buttons: [{ label: "Dismiss", onClick: hideNotice }],
+          buttons: [
+            {
+              label: "Dismiss",
+              testId: "pending-review-keeper-dismiss-button",
+              onClick: hideNotice,
+            },
+          ],
         });
       }
 
@@ -267,6 +282,7 @@ const handleField = async (field, box) => {
         buttons: [
           {
             label: "Refresh page",
+            testId: "pending-review-keeper-refresh-page-button",
             isPrimary: true,
             onClick: () => location.reload(),
           },
@@ -282,7 +298,17 @@ const handleField = async (field, box) => {
         tone: "warning",
         box,
         buttons: [
-          { label: "Open settings", isPrimary: true, onClick: addToken },
+          {
+            label: "Open settings",
+            testId: "pending-review-keeper-open-settings-button",
+            isPrimary: true,
+            onClick: addToken,
+          },
+          {
+            label: `Turn off for ${owner}`,
+            testId: "pending-review-keeper-turn-off-button",
+            onClick: muteOwner,
+          },
         ],
       });
 

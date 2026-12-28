@@ -1,5 +1,7 @@
+import { setTimeout } from "node:timers/promises";
+
 import { faker } from "@faker-js/faker";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 
 import {
   API_URL,
@@ -10,7 +12,7 @@ import {
   PULL_REQUEST_PAGE,
 } from "@constants";
 
-import type { BrowserContext } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 
 export interface PullRequest {
   owner: string;
@@ -31,6 +33,8 @@ export const buildPullRequest = (): PullRequest => ({
 
 export const buildToken = () => `github_pat_${faker.string.alphanumeric(40)}`;
 
+export const buildClassicToken = () => `ghp_${faker.string.alphanumeric(36)}`;
+
 export const buildReview = (): Review => ({
   id: faker.string.uuid(),
   body: `**${faker.lorem.sentence()}**\n\n- ${faker.lorem.sentence()}`,
@@ -47,9 +51,38 @@ export const launchWithExtension = async (userDataDir: string) => {
   await context.route(`${GITHUB_URL}/**`, route =>
     route.fulfill({ path: PULL_REQUEST_PAGE })
   );
+  // The settings open in any blank tab, so a test can't open its own before that.
+  await expect
+    .poll(() => context.pages().map(page => page.url()))
+    .toContainEqual(expect.stringMatching(/\/src\/options\.html$/));
 
   return context;
 };
+
+// Playwright can't click the browser's toolbar, so this sends the event that a click causes.
+export const clickToolbarIcon = (context: BrowserContext) =>
+  context.serviceWorkers()[0].evaluate("chrome.action.onClicked.dispatch()");
+
+export const sendUpdateEvent = (context: BrowserContext) =>
+  context
+    .serviceWorkers()[0]
+    .evaluate('chrome.runtime.onInstalled.dispatch({ reason: "update" })');
+
+// Older versions didn't save this setting.
+export const updateFromOlderVersion = async (context: BrowserContext) => {
+  await context
+    .serviceWorkers()[0]
+    .evaluate('chrome.storage.local.remove("areMutedOwnersUpdated")');
+  await sendUpdateEvent(context);
+};
+
+export const closeOtherPages = (context: BrowserContext, page: Page) =>
+  Promise.all(
+    context
+      .pages()
+      .filter(openPage => openPage !== page)
+      .map(openPage => openPage.close())
+  );
 
 export const mockTokenCheck = async (
   context: BrowserContext,
@@ -68,12 +101,42 @@ export const mockTokenCheck = async (
   );
 };
 
+export const mockClassicTokenCheck = (
+  context: BrowserContext,
+  scopes: string,
+  delayMs = 0
+) =>
+  context.route(`${API_URL}/user`, async route => {
+    await setTimeout(delayMs);
+
+    return route.fulfill({
+      headers: { "X-OAuth-Scopes": scopes },
+      json: { login: LOGIN },
+    });
+  });
+
+export const waitForPendingReviewAnswer = (context: BrowserContext) =>
+  context.waitForEvent("response", response => response.url() === GRAPHQL_URL);
+
+export const trackRequestedOwners = (context: BrowserContext) => {
+  const owners: string[] = [];
+  context.on("request", request => {
+    if (request.url() !== GRAPHQL_URL) return;
+    const { variables } = request.postDataJSON() as { variables: PullRequest };
+    owners.push(variables.owner);
+  });
+
+  return owners;
+};
+
 export const mockPendingReview = (
   context: BrowserContext,
   token: string,
-  review: Review
+  review: Review,
+  delayMs = 0
 ) =>
-  context.route(GRAPHQL_URL, route => {
+  context.route(GRAPHQL_URL, async route => {
+    await setTimeout(delayMs);
     if (route.request().headers().authorization !== `Bearer ${token}`) {
       return route.fulfill({ status: 401 });
     }
