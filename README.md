@@ -46,6 +46,9 @@ belongs to your account, so you add it only once, and the extension uses it for 
 2. Click **Generate token** and copy it. If an organization uses single sign-on, authorize the token for it under
    **Configure SSO**.
 3. Paste it under **Paste the classic token** and click **Save classic token**.
+4. If you saved a token for an owner and it doesn't work there, remove it under **Saved tokens**, because it's used
+   first.
+5. If you turned the extension off for an owner before, turn it on again under **Turned off**.
 
 An organization can block classic tokens. If one does, the review box shows a warning, where you can turn the extension
 off for that owner.
@@ -109,7 +112,7 @@ You need Chrome, Node.js 24 or later and Yarn 1. The extension is plain JavaScri
 | `src/background.js` | Reads the token and asks GitHub's API for the pending review |
 | `src/options.*`     | The settings page, where the tokens are saved                |
 | `src/icons/`        | The icon. The PNG files are made from the SVG files          |
-| `playwright-tests/` | The Playwright test                                          |
+| `playwright-tests/` | The Playwright tests                                         |
 
 ### Try a change
 
@@ -118,10 +121,10 @@ You need Chrome, Node.js 24 or later and Yarn 1. The extension is plain JavaScri
 2. Create a pending review there, as in [Use it](#use-it).
 3. Click the reload icon on `chrome://extensions`, refresh the pull request and open the review box.
 
-### Run the test
+### Run the tests
 
-One Playwright test covers the main flow. It loads the extension in a separate Chromium, with a copy of GitHub's review
-box and stand-in API answers, so it needs no token and sends nothing to GitHub.
+The Playwright tests cover the main flow and the classic token. They load the extension in a separate Chromium, with a
+copy of GitHub's review box and stand-in API answers, so they need no token and send nothing to GitHub.
 
 ```sh
 yarn install
