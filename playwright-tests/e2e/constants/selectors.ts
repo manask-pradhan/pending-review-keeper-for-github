@@ -10,6 +10,7 @@ export const SETTINGS_SELECTORS = {
   ownerField: "owner-field",
   tokenField: "token-field",
   saveTokenButton: "save-token-button",
+  fineGrainedTokenOption: "fine-grained-token-option",
   classicTokenOption: "classic-token-option",
   classicTokenWarning: "classic-token-warning",
   classicTokenField: "classic-token-field",

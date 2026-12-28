@@ -13,6 +13,7 @@ export default class ExtensionPage {
   readonly savedTokensStatus: Locator;
   readonly noTokensMessage: Locator;
   readonly ownerField: Locator;
+  readonly fineGrainedTokenOption: Locator;
   readonly classicTokenWarning: Locator;
   readonly classicTokenStatus: Locator;
   readonly repositoryLink: Locator;
@@ -38,6 +39,9 @@ export default class ExtensionPage {
     );
     this.noTokensMessage = page.getByTestId(SETTINGS_SELECTORS.noTokensMessage);
     this.ownerField = page.getByTestId(SETTINGS_SELECTORS.ownerField);
+    this.fineGrainedTokenOption = page.getByTestId(
+      SETTINGS_SELECTORS.fineGrainedTokenOption
+    );
     this.classicTokenWarning = page.getByTestId(
       SETTINGS_SELECTORS.classicTokenWarning
     );

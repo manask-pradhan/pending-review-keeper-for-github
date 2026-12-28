@@ -243,13 +243,15 @@ test.describe("Review body", () => {
     page,
   }) => {
     await test.step("1: Try a token without the scope and see why it fails", async () => {
-      await mockClassicTokenCheck(context, "gist, public_repo");
+      await mockClassicTokenCheck(context, "gist, public_repo", 1_000);
       await extensionPage.openSettings();
       await extensionPage.chooseClassicToken();
       await extensionPage.saveClassicToken(buildClassicToken());
+      await expect(extensionPage.fineGrainedTokenOption).toBeDisabled();
       await expect(extensionPage.classicTokenStatus).toHaveText(
         "Not saved. This token can't read private repositories, which needs the repo scope. For public ones, try a fine-grained token first."
       );
+      await expect(extensionPage.fineGrainedTokenOption).toBeEnabled();
     });
 
     await test.step("2: Open the box and still be asked for a token", async () => {
@@ -402,6 +404,23 @@ test.describe("Review body", () => {
         extensionPage.settingsUrl
       );
     });
+  });
+
+  test("should ask to reload the extension when the background script is outdated", async ({
+    extensionPage,
+    page,
+  }) => {
+    // An outdated background script doesn't know the message, so it doesn't answer.
+    await page.addInitScript(
+      "chrome.runtime.sendMessage = () => Promise.resolve()"
+    );
+    await extensionPage.openSettings();
+    await extensionPage.chooseClassicToken();
+    await extensionPage.saveClassicToken(buildClassicToken());
+    await expect(extensionPage.classicTokenStatus).toHaveText(
+      "Not saved. Reload the extension on chrome://extensions, then try again."
+    );
+    await expect(extensionPage.fineGrainedTokenOption).toBeEnabled();
   });
 
   test("should turn off an owner that blocks the classic token", async ({

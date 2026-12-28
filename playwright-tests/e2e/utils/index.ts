@@ -103,14 +103,17 @@ export const mockTokenCheck = async (
 
 export const mockClassicTokenCheck = (
   context: BrowserContext,
-  scopes: string
+  scopes: string,
+  delayMs = 0
 ) =>
-  context.route(`${API_URL}/user`, route =>
-    route.fulfill({
+  context.route(`${API_URL}/user`, async route => {
+    await setTimeout(delayMs);
+
+    return route.fulfill({
       headers: { "X-OAuth-Scopes": scopes },
       json: { login: LOGIN },
-    })
-  );
+    });
+  });
 
 export const trackRequestedOwners = (context: BrowserContext) => {
   const owners: string[] = [];

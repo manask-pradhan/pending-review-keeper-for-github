@@ -1,6 +1,7 @@
 const { homepage_url: HOMEPAGE_URL } = chrome.runtime.getManifest();
 const TOKEN_DESCRIPTION = `Reads my pending review. Powered by Pending Review Keeper for GitHub: ${HOMEPAGE_URL}`;
 
+const kindChoice = document.getElementById("kinds");
 const form = document.getElementById("form");
 const ownerInput = document.getElementById("owner");
 const tokenInput = document.getElementById("token");
@@ -36,6 +37,21 @@ const showStatus = (element, text, state) => {
   clearStatus();
   element.textContent = text;
   element.dataset.state = state;
+};
+
+// An outdated background script doesn't answer, for example after an update without a reload.
+const requestCheck = async (button, message) => {
+  button.disabled = true;
+  kindChoice.disabled = true;
+  const reply = await chrome.runtime.sendMessage(message).catch(() => null);
+  button.disabled = false;
+  kindChoice.disabled = false;
+
+  return (
+    reply ?? {
+      error: "Reload the extension on chrome://extensions, then try again.",
+    }
+  );
 };
 
 const createItem = ({
@@ -176,14 +192,12 @@ form.addEventListener("submit", async event => {
   const owner = ownerInput.value.trim().toLowerCase();
   const token = tokenInput.value.trim();
 
-  saveButton.disabled = true;
   showStatus(statusMessage, "Checking the token…", "pending");
-  const { login, isVerified, error } = await chrome.runtime.sendMessage({
+  const { login, isVerified, error } = await requestCheck(saveButton, {
     type: "checkToken",
     owner,
     token,
   });
-  saveButton.disabled = false;
   if (error) {
     showStatus(statusMessage, `Not saved. ${error}`, "error");
 
@@ -213,13 +227,11 @@ classicForm.addEventListener("submit", async event => {
   event.preventDefault();
   const token = classicTokenInput.value.trim();
 
-  saveClassicButton.disabled = true;
   showStatus(classicStatusMessage, "Checking the token…", "pending");
-  const { login, extraScopes, error } = await chrome.runtime.sendMessage({
+  const { login, extraScopes, error } = await requestCheck(saveClassicButton, {
     type: "checkClassicToken",
     token,
   });
-  saveClassicButton.disabled = false;
   if (error) {
     showStatus(classicStatusMessage, `Not saved. ${error}`, "error");
 
