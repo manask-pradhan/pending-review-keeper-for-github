@@ -43,8 +43,8 @@ GitHub doesn't let fine-grained tokens reach repositories where you're an outsid
 another user's private repository. An organization may also not approve yours. You can use one classic token instead. It
 belongs to your account, so you add it only once, and the extension uses it for every owner without their own token:
 
-1. In the settings, open **Outside collaborator, or can't get approval?** and click **Create classic token on GitHub**.
-   The `repo` scope and a 90-day expiry date are selected for you.
+1. In the settings, choose **Classic token** and click **Create classic token on GitHub**. The `repo` scope and a 90-day
+   expiry date are selected for you.
 2. Click **Generate token** and copy it. If an organization uses single sign-on, authorize the token for it under
    **Configure SSO**.
 3. Paste it under **Paste the classic token** and click **Save classic token**.

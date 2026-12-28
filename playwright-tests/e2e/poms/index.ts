@@ -10,7 +10,8 @@ export default class ExtensionPage {
   readonly owners: Locator;
   readonly ownerItems: Locator;
   readonly turnedOffOwners: Locator;
-  readonly tokenStatus: Locator;
+  readonly savedTokensStatus: Locator;
+  readonly ownerField: Locator;
   readonly classicTokenWarning: Locator;
   readonly classicTokenStatus: Locator;
   readonly notice: Locator;
@@ -30,7 +31,10 @@ export default class ExtensionPage {
     this.turnedOffOwners = page.getByTestId(
       SETTINGS_SELECTORS.turnedOffOwnersList
     );
-    this.tokenStatus = page.getByTestId(SETTINGS_SELECTORS.tokenStatus);
+    this.savedTokensStatus = page.getByTestId(
+      SETTINGS_SELECTORS.savedTokensStatus
+    );
+    this.ownerField = page.getByTestId(SETTINGS_SELECTORS.ownerField);
     this.classicTokenWarning = page.getByTestId(
       SETTINGS_SELECTORS.classicTokenWarning
     );
@@ -52,15 +56,13 @@ export default class ExtensionPage {
 
   saveToken = async (owner: string, token: string) => {
     await this.openSettings();
-    await this.page.getByTestId(SETTINGS_SELECTORS.ownerField).fill(owner);
+    await this.ownerField.fill(owner);
     await this.page.getByTestId(SETTINGS_SELECTORS.tokenField).fill(token);
     await this.page.getByTestId(SETTINGS_SELECTORS.saveTokenButton).click();
   };
 
-  openClassicTokenSteps = async () => {
-    await this.openSettings();
-    await this.page.getByTestId(SETTINGS_SELECTORS.classicTokenHeading).click();
-  };
+  chooseClassicToken = () =>
+    this.page.getByTestId(SETTINGS_SELECTORS.classicTokenOption).check();
 
   saveClassicToken = async (token: string) => {
     await this.page

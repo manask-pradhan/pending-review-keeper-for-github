@@ -133,19 +133,47 @@ h3 {
   background: var(--attention-background);
 }
 
-summary {
-  padding: 16px 24px;
-  cursor: pointer;
-}
-
-summary h2 {
-  display: inline;
-  padding: 0;
+fieldset {
+  display: grid;
+  gap: 8px;
+  padding: 24px 24px 0;
   border: 0;
 }
 
-details[open] summary {
-  border-bottom: 1px solid var(--border);
+legend {
+  float: left;
+  margin-bottom: 4px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.kind {
+  display: flex;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.kind:has(:checked) {
+  border-color: var(--accent);
+}
+
+.kind .hint {
+  display: block;
+  margin-top: 0;
+  font-weight: 400;
+}
+
+#add:has(#fine-grained-kind:checked) #classic-form,
+#add:has(#classic-kind:checked) #form,
+#saved:has(#owners:empty + #saved-status:empty) {
+  display: none;
 }
 
 input {
@@ -156,6 +184,14 @@ input {
   background: var(--field);
   color: inherit;
   font: inherit;
+}
+
+input[type="radio"] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--accent);
 }
 
 input::placeholder {
@@ -264,15 +300,12 @@ button {
   color: var(--muted);
 }
 
-.empty {
-  display: none;
-  padding: 24px;
-  color: var(--muted);
-  text-align: center;
+#saved-status:not(:empty) {
+  padding: 12px 24px;
 }
 
-#owners:empty + .empty {
-  display: block;
+#owners:not(:empty) + #saved-status:not(:empty) {
+  border-top: 1px solid var(--border);
 }
 
 footer {

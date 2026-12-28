@@ -109,9 +109,13 @@ test.describe("Review body", () => {
     const review = buildReview();
     const nextReview = buildReview();
 
-    await test.step("1: Open the classic token steps and see the risk", async () => {
-      await extensionPage.openClassicTokenSteps();
+    await test.step("1: Choose a classic token and see its risk instead of the other steps", async () => {
+      await extensionPage.openSettings();
+      await expect(extensionPage.ownerField).toBeVisible();
+      await expect(extensionPage.classicTokenWarning).toBeHidden();
+      await extensionPage.chooseClassicToken();
       await expect(extensionPage.classicTokenWarning).toBeVisible();
+      await expect(extensionPage.ownerField).toBeHidden();
     });
 
     await test.step("2: Save the token and see its extra scope", async () => {
@@ -161,7 +165,8 @@ test.describe("Review body", () => {
 
     await test.step("2: Save a classic token and see both", async () => {
       await mockClassicTokenCheck(context, "repo");
-      await extensionPage.openClassicTokenSteps();
+      await extensionPage.openSettings();
+      await extensionPage.chooseClassicToken();
       await extensionPage.saveClassicToken(buildClassicToken());
       await expect(extensionPage.classicTokenStatus).toHaveText(
         `Saved for ${LOGIN}. It's used for every owner without their own token.`
@@ -187,7 +192,8 @@ test.describe("Review body", () => {
   }) => {
     await test.step("1: Try a token without the scope and see why it fails", async () => {
       await mockClassicTokenCheck(context, "gist, public_repo");
-      await extensionPage.openClassicTokenSteps();
+      await extensionPage.openSettings();
+      await extensionPage.chooseClassicToken();
       await extensionPage.saveClassicToken(buildClassicToken());
       await expect(extensionPage.classicTokenStatus).toHaveText(
         "Not saved. This token can't read private repositories, which needs the repo scope. For public ones, try a fine-grained token first."
@@ -215,7 +221,8 @@ test.describe("Review body", () => {
       await page.goto(ROUTES.pullRequest(pullRequest));
       await extensionPage.openBoxButton.click();
       await extensionPage.stopAsking();
-      await extensionPage.openClassicTokenSteps();
+      await extensionPage.openSettings();
+      await extensionPage.chooseClassicToken();
       await expect(extensionPage.turnedOffOwners).toContainText(owner);
     });
 
@@ -245,7 +252,8 @@ test.describe("Review body", () => {
   }) => {
     await test.step("1: Save a classic token", async () => {
       await mockClassicTokenCheck(context, "repo");
-      await extensionPage.openClassicTokenSteps();
+      await extensionPage.openSettings();
+      await extensionPage.chooseClassicToken();
       await extensionPage.saveClassicToken(buildClassicToken());
       await expect(extensionPage.classicTokenStatus).toContainText(
         `Saved for ${LOGIN}.`
@@ -254,7 +262,7 @@ test.describe("Review body", () => {
 
     await test.step("2: Remove it and no longer see it as saved", async () => {
       await extensionPage.removeClassicToken();
-      await expect(extensionPage.tokenStatus).toHaveText(
+      await expect(extensionPage.savedTokensStatus).toHaveText(
         "Removed the classic token. It still works on GitHub until it expires or you delete it there."
       );
       await expect(extensionPage.owners).toBeEmpty();
@@ -281,7 +289,8 @@ test.describe("Review body", () => {
 
     await test.step("1: Save a classic token", async () => {
       await mockClassicTokenCheck(context, "repo");
-      await extensionPage.openClassicTokenSteps();
+      await extensionPage.openSettings();
+      await extensionPage.chooseClassicToken();
       await extensionPage.saveClassicToken(token);
       await expect(extensionPage.owners).toContainText(
         "All other owners (classic token)"
