@@ -22,6 +22,7 @@ export const SETTINGS_SELECTORS = {
   removeClassicTokenButton: "remove-classic-token-button",
   turnedOffOwnersList: "turned-off-owners-list",
   turnOnOwnerButton: "turn-on-owner-button",
+  repositoryLink: "repository-link",
 };
 
 export const NOTICE_SELECTORS = {

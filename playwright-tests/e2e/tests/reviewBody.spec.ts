@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { expect } from "@playwright/test";
 
-import { LOGIN, ROUTES } from "@constants";
+import { LOGIN, REPOSITORY_URL, ROUTES } from "@constants";
 import test from "@fixtures";
 import {
   buildClassicToken,
@@ -47,6 +47,16 @@ test.describe("Review body", () => {
       await clickToolbarIcon(context);
       await expect(await newPage).toHaveURL(extensionPage.settingsUrl);
     });
+  });
+
+  test("should open the repository from the settings", async ({
+    context,
+    extensionPage,
+  }) => {
+    await extensionPage.openSettings();
+    const newPage = context.waitForEvent("page");
+    await extensionPage.repositoryLink.click();
+    await expect(await newPage).toHaveURL(REPOSITORY_URL);
   });
 
   test("should fill in the saved body and submit it", async ({

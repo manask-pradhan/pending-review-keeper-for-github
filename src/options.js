@@ -1,4 +1,5 @@
-const TOKEN_DESCRIPTION = `Reads my pending review. Powered by Pending Review Keeper for GitHub: ${chrome.runtime.getManifest().homepage_url}`;
+const { homepage_url: HOMEPAGE_URL } = chrome.runtime.getManifest();
+const TOKEN_DESCRIPTION = `Reads my pending review. Powered by Pending Review Keeper for GitHub: ${HOMEPAGE_URL}`;
 
 const form = document.getElementById("form");
 const ownerInput = document.getElementById("owner");
@@ -123,6 +124,8 @@ const render = async () => {
     )
   );
 };
+
+document.getElementById("repository").href = HOMEPAGE_URL;
 
 ownerInput.value = new URLSearchParams(location.search).get("owner") ?? "";
 

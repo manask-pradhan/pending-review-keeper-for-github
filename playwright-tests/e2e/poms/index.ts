@@ -15,6 +15,7 @@ export default class ExtensionPage {
   readonly ownerField: Locator;
   readonly classicTokenWarning: Locator;
   readonly classicTokenStatus: Locator;
+  readonly repositoryLink: Locator;
   readonly notice: Locator;
   readonly addTokenButton: Locator;
   readonly openBoxButton: Locator;
@@ -43,6 +44,7 @@ export default class ExtensionPage {
     this.classicTokenStatus = page.getByTestId(
       SETTINGS_SELECTORS.classicTokenStatus
     );
+    this.repositoryLink = page.getByTestId(SETTINGS_SELECTORS.repositoryLink);
     this.notice = page.getByTestId(NOTICE_SELECTORS.notice);
     this.addTokenButton = page.getByTestId(NOTICE_SELECTORS.addTokenButton);
     this.openBoxButton = page.getByTestId(PULL_REQUEST_SELECTORS.openBoxButton);
