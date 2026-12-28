@@ -13,7 +13,7 @@
   },
   "permissions": ["storage"],
   "host_permissions": ["https://api.github.com/*"],
-  "action": { "default_title": "Open Pending Review Keeper settings" },
+  "action": { "default_title": "Settings · Pending Review Keeper for GitHub" },
   "background": { "service_worker": "src/background.js" },
   "content_scripts": [
     { "matches": ["https://github.com/*"], "js": ["src/content.js"] }
