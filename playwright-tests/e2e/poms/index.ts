@@ -11,6 +11,7 @@ export default class ExtensionPage {
   readonly ownerItems: Locator;
   readonly turnedOffOwners: Locator;
   readonly savedTokensStatus: Locator;
+  readonly noTokensMessage: Locator;
   readonly ownerField: Locator;
   readonly classicTokenWarning: Locator;
   readonly classicTokenStatus: Locator;
@@ -34,6 +35,7 @@ export default class ExtensionPage {
     this.savedTokensStatus = page.getByTestId(
       SETTINGS_SELECTORS.savedTokensStatus
     );
+    this.noTokensMessage = page.getByTestId(SETTINGS_SELECTORS.noTokensMessage);
     this.ownerField = page.getByTestId(SETTINGS_SELECTORS.ownerField);
     this.classicTokenWarning = page.getByTestId(
       SETTINGS_SELECTORS.classicTokenWarning

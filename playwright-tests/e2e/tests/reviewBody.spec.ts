@@ -111,6 +111,7 @@ test.describe("Review body", () => {
 
     await test.step("1: Choose a classic token and see its risk instead of the other steps", async () => {
       await extensionPage.openSettings();
+      await expect(extensionPage.noTokensMessage).toBeVisible();
       await expect(extensionPage.ownerField).toBeVisible();
       await expect(extensionPage.classicTokenWarning).toBeHidden();
       await extensionPage.chooseClassicToken();
@@ -127,6 +128,7 @@ test.describe("Review body", () => {
       await expect(extensionPage.owners).toContainText(
         "All other owners (classic token)"
       );
+      await expect(extensionPage.noTokensMessage).toBeHidden();
     });
 
     await test.step("3: Submit a review with the saved body", async () => {
@@ -230,7 +232,7 @@ test.describe("Review body", () => {
       await mockClassicTokenCheck(context, "repo");
       await extensionPage.saveClassicToken(token);
       await expect(extensionPage.classicTokenStatus).toHaveText(
-        `Saved for ${LOGIN}. It's used for every owner without their own token, except those you turned off: ${owner}. You can turn them on below.`
+        `Saved for ${LOGIN}. It's used for every owner without their own token, except those you turned off: ${owner}. You can turn them on under Turned off.`
       );
     });
 

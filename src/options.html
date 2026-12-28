@@ -16,21 +16,6 @@
         </p>
       </header>
 
-      <section id="saved">
-        <h2 id="saved-tokens">Saved tokens</h2>
-        <ul
-          id="owners"
-          class="owners"
-          aria-labelledby="saved-tokens"
-          data-testid="saved-tokens-list"
-        ></ul>
-        <p
-          id="saved-status"
-          role="status"
-          data-testid="saved-tokens-status"
-        ></p>
-      </section>
-
       <section id="add">
         <h2>Add a token</h2>
         <fieldset>
@@ -218,16 +203,34 @@
         </form>
       </section>
 
-      <section id="muted" hidden>
-        <h2 id="turned-off">Turned off</h2>
-        <p class="note">The extension doesn't fill in your summary for:</p>
-        <ul
-          id="muted-owners"
-          class="owners"
-          aria-labelledby="turned-off"
-          data-testid="turned-off-owners-list"
-        ></ul>
-      </section>
+      <aside>
+        <section id="saved">
+          <h2 id="saved-tokens">Saved tokens</h2>
+          <ul
+            id="owners"
+            class="owners"
+            aria-labelledby="saved-tokens"
+            data-testid="saved-tokens-list"
+          ></ul>
+          <p
+            id="saved-status"
+            role="status"
+            data-testid="saved-tokens-status"
+          ></p>
+          <p class="empty" data-testid="no-tokens-message">No tokens yet.</p>
+        </section>
+
+        <section id="muted" hidden>
+          <h2 id="turned-off">Turned off</h2>
+          <p class="note">The extension doesn't fill in your summary for:</p>
+          <ul
+            id="muted-owners"
+            class="owners"
+            aria-labelledby="turned-off"
+            data-testid="turned-off-owners-list"
+          ></ul>
+        </section>
+      </aside>
 
       <footer>
         Tokens are stored in this browser profile and sent only to GitHub.

@@ -18,6 +18,7 @@ export const SETTINGS_SELECTORS = {
   savedTokensList: "saved-tokens-list",
   savedTokenItem: "saved-token-item",
   savedTokensStatus: "saved-tokens-status",
+  noTokensMessage: "no-tokens-message",
   removeClassicTokenButton: "remove-classic-token-button",
   turnedOffOwnersList: "turned-off-owners-list",
   turnOnOwnerButton: "turn-on-owner-button",

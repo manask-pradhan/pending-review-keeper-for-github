@@ -213,7 +213,7 @@ classicForm.addEventListener("submit", async event => {
   const messages = [
     `Saved for ${login}.`,
     mutedOwners.length
-      ? `${usage}, except those you turned off: ${mutedOwners.sort().join(", ")}. You can turn them on below.`
+      ? `${usage}, except those you turned off: ${mutedOwners.sort().join(", ")}. You can turn them on under Turned off.`
       : `${usage}.`,
   ];
   if (extraScopes.length) {

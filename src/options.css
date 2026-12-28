@@ -171,8 +171,7 @@ legend {
 }
 
 #add:has(#fine-grained-kind:checked) #classic-form,
-#add:has(#classic-kind:checked) #form,
-#saved:has(#owners:empty + #saved-status:empty) {
+#add:has(#classic-kind:checked) #form {
   display: none;
 }
 
@@ -300,6 +299,16 @@ button {
   color: var(--muted);
 }
 
+.empty {
+  display: none;
+  padding: 16px 24px;
+  color: var(--muted);
+}
+
+#saved:has(#owners:empty + #saved-status:empty) .empty {
+  display: block;
+}
+
 #saved-status:not(:empty) {
   padding: 12px 24px;
 }
@@ -312,4 +321,44 @@ footer {
   color: var(--muted);
   font-size: 13px;
   text-align: center;
+}
+
+@media (width < 960px) {
+  aside {
+    display: contents;
+  }
+
+  header {
+    order: -2;
+  }
+
+  #saved {
+    order: -1;
+  }
+
+  #saved:has(#owners:empty + #saved-status:empty) {
+    display: none;
+  }
+}
+
+@media (width >= 960px) {
+  main {
+    grid-template-columns: 560px 328px;
+    max-width: 960px;
+  }
+
+  header,
+  footer {
+    grid-column: 1 / -1;
+  }
+
+  aside {
+    position: sticky;
+    top: 24px;
+    display: grid;
+    align-self: start;
+    gap: 24px;
+    max-height: calc(100vh - 48px);
+    overflow: auto;
+  }
 }
