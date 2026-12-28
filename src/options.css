@@ -351,8 +351,8 @@ footer {
 
 @media (width >= 960px) {
   main {
-    grid-template-columns: 560px 328px;
-    max-width: 960px;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    max-width: 1200px;
   }
 
   header,
