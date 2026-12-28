@@ -1,7 +1,7 @@
 import { faker } from "@faker-js/faker";
 import { expect } from "@playwright/test";
 
-import { ROUTES } from "@constants";
+import { LOGIN, ROUTES } from "@constants";
 import test from "@fixtures";
 import {
   buildClassicToken,
@@ -80,8 +80,11 @@ test.describe("Review body", () => {
       await expect(extensionPage.classicTokenWarning).toBeVisible();
     });
 
-    await test.step("2: Save the token for the owner", async () => {
+    await test.step("2: Save the token and see its extra scope", async () => {
       await extensionPage.saveButton.click();
+      await expect(extensionPage.saveStatus).toHaveText(
+        `Saved for ${pullRequest.owner.toLowerCase()}. It can read pull requests as ${LOGIN}. It also has scopes that this extension doesn't need: gist. Remove them from the token on GitHub.`
+      );
       await expect(extensionPage.owners).toContainText(
         pullRequest.owner.toLowerCase()
       );
@@ -118,6 +121,9 @@ test.describe("Review body", () => {
     await test.step("2: Save a token with the scope and see only that owner", async () => {
       await mockClassicTokenCheck(context, "repo");
       await extensionPage.saveToken(savedOwner, buildClassicToken());
+      await expect(extensionPage.saveStatus).toHaveText(
+        `Saved for ${savedOwner.toLowerCase()}. It can read pull requests as ${LOGIN}.`
+      );
       await expect(extensionPage.owners.getByRole("listitem")).toContainText([
         savedOwner.toLowerCase(),
       ]);

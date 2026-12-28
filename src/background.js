@@ -112,7 +112,11 @@ const checkClassicToken = async ({ owner, token }) => {
     throw new Error(`GitHub has no user or organization named "${owner}".`);
   }
 
-  return { login, isVerified: repositoryOwner.repositories.totalCount > 0 };
+  return {
+    login,
+    isVerified: repositoryOwner.repositories.totalCount > 0,
+    extraScopes: scopes.filter(scope => scope !== "repo"),
+  };
 };
 
 const checkFineGrainedToken = async ({ owner, token }) => {

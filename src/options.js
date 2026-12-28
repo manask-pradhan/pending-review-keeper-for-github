@@ -117,11 +117,12 @@ form.addEventListener("submit", async event => {
 
   saveButton.disabled = true;
   showStatus("Checking the token…", "pending");
-  const { login, isVerified, error } = await chrome.runtime.sendMessage({
-    type: "checkToken",
-    owner,
-    token,
-  });
+  const {
+    login,
+    isVerified,
+    extraScopes = [],
+    error,
+  } = await chrome.runtime.sendMessage({ type: "checkToken", owner, token });
   saveButton.disabled = false;
   if (error) {
     showStatus(`Not saved. ${error}`, "error");
@@ -133,14 +134,17 @@ form.addEventListener("submit", async event => {
   await chrome.storage.local.set({ tokens: { ...tokens, [owner]: token } });
   await unmuteOwner(owner);
   form.reset();
+  const scopeWarning = extraScopes.length
+    ? ` It also has scopes that this extension doesn't need: ${extraScopes.join(", ")}. Remove them from the token on GitHub.`
+    : "";
   if (isVerified) {
     showStatus(
-      `Saved for ${owner}. It can read pull requests as ${login}.`,
-      "success"
+      `Saved for ${owner}. It can read pull requests as ${login}.${scopeWarning}`,
+      scopeWarning ? "warning" : "success"
     );
   } else {
     showStatus(
-      `Saved for ${owner}, but not checked: it reaches no private repositories. If it should, check on GitHub that the token has access and that the organization allows it.`,
+      `Saved for ${owner}, but not checked: it reaches no private repositories. If it should, check on GitHub that the token has access and that the organization allows it.${scopeWarning}`,
       "warning"
     );
   }
