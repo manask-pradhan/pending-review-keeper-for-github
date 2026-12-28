@@ -23,7 +23,7 @@ export default class ExtensionPage {
 
   constructor(
     private readonly page: Page,
-    private readonly settingsUrl: string
+    readonly settingsUrl: string
   ) {
     this.owners = page.getByTestId(SETTINGS_SELECTORS.savedTokensList);
     this.ownerItems = page.getByTestId(SETTINGS_SELECTORS.savedTokenItem);

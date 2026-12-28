@@ -15,6 +15,15 @@ import {
 } from "@utils";
 
 test.describe("Review body", () => {
+  test("should open the settings after it's installed", async ({
+    context,
+    extensionPage,
+  }) => {
+    await expect
+      .poll(() => context.pages().map(page => page.url()))
+      .toContain(extensionPage.settingsUrl);
+  });
+
   test("should fill in the saved body and submit it", async ({
     context,
     extensionPage,

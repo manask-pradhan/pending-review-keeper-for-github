@@ -1,5 +1,5 @@
 import { faker } from "@faker-js/faker";
-import { chromium } from "@playwright/test";
+import { chromium, expect } from "@playwright/test";
 
 import {
   API_URL,
@@ -49,6 +49,10 @@ export const launchWithExtension = async (userDataDir: string) => {
   await context.route(`${GITHUB_URL}/**`, route =>
     route.fulfill({ path: PULL_REQUEST_PAGE })
   );
+  // The settings open in any blank tab, so a test can't open its own before that.
+  await expect
+    .poll(() => context.pages().map(page => page.url()))
+    .toContainEqual(expect.stringMatching(/\/src\/options\.html$/));
 
   return context;
 };

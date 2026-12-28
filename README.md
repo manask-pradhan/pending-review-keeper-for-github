@@ -17,7 +17,8 @@ You need Chrome or another Chromium browser, such as Brave.
 
 1. Download `pending-review-keeper.zip` from the [latest release](https://github.com/manask-pradhan/pending-review-keeper-for-github/releases/latest) and unzip it.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and pick the unzipped `pending-review-keeper` folder.
+3. Click **Load unpacked** and pick the unzipped `pending-review-keeper` folder. The extension's settings open in a new
+   tab.
 
 Keep the folder where it is. The browser loads the extension from there, and moving it means setting it up again.
 
@@ -26,7 +27,8 @@ Keep the folder where it is. The browser loads the extension from there, and mov
 The extension needs a token to find your pending review. Do this once for each owner (organization or user) whose pull
 requests you review.
 
-1. On `chrome://extensions`, open the extension's **Details → Extension options**.
+1. Go to the settings tab that opened. To open it later, right-click the extension's icon in the toolbar and choose
+   **Options**.
 2. Enter the owner's name, for example `octocat` for `github.com/octocat/hello`.
 3. Click **Create token on GitHub**. The owner, the permission and a 90-day expiry date are filled in for you.
 4. On GitHub, choose the repositories under **Repository access**, and check that **Pull requests** is **Read-only**.

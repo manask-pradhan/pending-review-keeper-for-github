@@ -146,6 +146,11 @@ const HANDLERS = {
   muteOwner,
 };
 
+// Updates and reloads also fire this event, but only a new install needs a token.
+chrome.runtime.onInstalled.addListener(({ reason }) => {
+  if (reason === "install") chrome.runtime.openOptionsPage();
+});
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === "openOptions") {
     const query = new URLSearchParams({ owner: message.owner });
