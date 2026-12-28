@@ -12,7 +12,7 @@ import {
   PULL_REQUEST_PAGE,
 } from "@constants";
 
-import type { BrowserContext } from "@playwright/test";
+import type { BrowserContext, Page } from "@playwright/test";
 
 export interface PullRequest {
   owner: string;
@@ -62,6 +62,27 @@ export const launchWithExtension = async (userDataDir: string) => {
 // Playwright can't click the browser's toolbar, so this sends the event that a click causes.
 export const clickToolbarIcon = (context: BrowserContext) =>
   context.serviceWorkers()[0].evaluate("chrome.action.onClicked.dispatch()");
+
+export const sendUpdateEvent = (context: BrowserContext) =>
+  context
+    .serviceWorkers()[0]
+    .evaluate('chrome.runtime.onInstalled.dispatch({ reason: "update" })');
+
+// Older versions didn't save this setting.
+export const updateFromOlderVersion = async (context: BrowserContext) => {
+  await context
+    .serviceWorkers()[0]
+    .evaluate('chrome.storage.local.remove("areMutedOwnersUpdated")');
+  await sendUpdateEvent(context);
+};
+
+export const closeOtherPages = (context: BrowserContext, page: Page) =>
+  Promise.all(
+    context
+      .pages()
+      .filter(openPage => openPage !== page)
+      .map(openPage => openPage.close())
+  );
 
 export const mockTokenCheck = async (
   context: BrowserContext,

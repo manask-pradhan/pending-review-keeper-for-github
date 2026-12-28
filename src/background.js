@@ -146,9 +146,30 @@ const HANDLERS = {
   muteOwner,
 };
 
+// Before 1.3.0, an owner's token was used even if the owner was turned off.
+// This runs once and doesn't check the old version, because Chrome reports the new one if it was restarted first.
+const unmuteOwnersWithToken = async () => {
+  const {
+    tokens = {},
+    mutedOwners = [],
+    areMutedOwnersUpdated,
+  } = await chrome.storage.local.get([
+    "tokens",
+    "mutedOwners",
+    "areMutedOwnersUpdated",
+  ]);
+  if (areMutedOwnersUpdated) return;
+
+  await chrome.storage.local.set({
+    areMutedOwnersUpdated: true,
+    mutedOwners: mutedOwners.filter(owner => !Object.hasOwn(tokens, owner)),
+  });
+};
+
 // Updates and reloads also fire this event, but only a new install needs a token.
 chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === "install") chrome.runtime.openOptionsPage();
+  unmuteOwnersWithToken();
 });
 
 chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());

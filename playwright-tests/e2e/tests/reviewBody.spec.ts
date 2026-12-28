@@ -9,9 +9,12 @@ import {
   buildReview,
   buildToken,
   clickToolbarIcon,
+  closeOtherPages,
   mockClassicTokenCheck,
   mockPendingReview,
   mockTokenCheck,
+  sendUpdateEvent,
+  updateFromOlderVersion,
   trackRequestedOwners,
 } from "@utils";
 
@@ -32,12 +35,7 @@ test.describe("Review body", () => {
   }) => {
     await test.step("1: Leave the settings", async () => {
       await extensionPage.openSettings();
-      await Promise.all(
-        context
-          .pages()
-          .filter(openPage => openPage !== page)
-          .map(openPage => openPage.close())
-      );
+      await closeOtherPages(context, page);
       await page.goto(ROUTES.pullRequest(buildPullRequest()));
       await expect(extensionPage.openBoxButton).toBeVisible();
     });
@@ -327,6 +325,82 @@ test.describe("Review body", () => {
       await page.goto(ROUTES.pullRequest(buildPullRequest()));
       await extensionPage.openBoxButton.click();
       await expect(extensionPage.addTokenButton).toBeVisible();
+    });
+  });
+
+  test("should turn on an owner again after a token is saved for it", async ({
+    context,
+    extensionPage,
+    page,
+  }) => {
+    const pullRequest = buildPullRequest();
+    const token = buildToken();
+    const review = buildReview();
+
+    await test.step("1: Choose not to be asked again for the owner", async () => {
+      await page.goto(ROUTES.pullRequest(pullRequest));
+      await extensionPage.openBoxButton.click();
+      await extensionPage.stopAsking();
+      await extensionPage.openSettings();
+      await expect(extensionPage.turnedOffOwners).toContainText(
+        pullRequest.owner.toLowerCase()
+      );
+    });
+
+    await test.step("2: Save a token for the owner and see it turned on", async () => {
+      await mockTokenCheck(context, pullRequest);
+      await extensionPage.saveToken(pullRequest.owner, token);
+      await expect(extensionPage.turnedOffOwners).toBeHidden();
+    });
+
+    await test.step("3: See the saved body", async () => {
+      await mockPendingReview(context, token, review);
+      await page.goto(ROUTES.pullRequest(pullRequest));
+      await extensionPage.openBoxButton.click();
+      await expect(extensionPage.reviewText).toHaveValue(review.body);
+    });
+  });
+
+  test("should keep using an owner's token after an update from an older version", async ({
+    context,
+    extensionPage,
+    page,
+  }) => {
+    const pullRequest = buildPullRequest();
+    const token = buildToken();
+    const review = buildReview();
+
+    await test.step("1: Save a token for an owner and turn the owner off", async () => {
+      await mockTokenCheck(context, pullRequest);
+      await extensionPage.saveToken(pullRequest.owner, token);
+      await expect(extensionPage.owners).toContainText(
+        pullRequest.owner.toLowerCase()
+      );
+      await mockPendingReview(context, buildToken(), review);
+      await page.goto(ROUTES.pullRequest(pullRequest));
+      await extensionPage.openBoxButton.click();
+      await extensionPage.turnOff();
+      await extensionPage.openSettings();
+      await expect(extensionPage.turnedOffOwners).toContainText(
+        pullRequest.owner.toLowerCase()
+      );
+    });
+
+    await test.step("2: Update from an older version and see the owner turned on", async () => {
+      await updateFromOlderVersion(context);
+      await expect(extensionPage.turnedOffOwners).toBeHidden();
+    });
+
+    await test.step("3: Update again and see the saved body, without the settings opening", async () => {
+      await closeOtherPages(context, page);
+      await page.goto(ROUTES.pullRequest(pullRequest));
+      await sendUpdateEvent(context);
+      await mockPendingReview(context, token, review);
+      await extensionPage.openBoxButton.click();
+      await expect(extensionPage.reviewText).toHaveValue(review.body);
+      expect(context.pages().map(openPage => openPage.url())).not.toContain(
+        extensionPage.settingsUrl
+      );
     });
   });
 
