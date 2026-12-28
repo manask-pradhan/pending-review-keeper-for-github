@@ -115,6 +115,9 @@ export const mockClassicTokenCheck = (
     });
   });
 
+export const waitForPendingReviewAnswer = (context: BrowserContext) =>
+  context.waitForEvent("response", response => response.url() === GRAPHQL_URL);
+
 export const trackRequestedOwners = (context: BrowserContext) => {
   const owners: string[] = [];
   context.on("request", request => {

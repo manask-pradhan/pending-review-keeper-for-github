@@ -87,6 +87,9 @@ export default class ExtensionPage {
   stopAsking = () =>
     this.page.getByTestId(NOTICE_SELECTORS.dontAskAgainButton).click();
 
+  openSettingsFromNotice = () =>
+    this.page.getByTestId(NOTICE_SELECTORS.openSettingsButton).click();
+
   turnOff = () => this.page.getByTestId(NOTICE_SELECTORS.turnOffButton).click();
 
   turnOn = () =>

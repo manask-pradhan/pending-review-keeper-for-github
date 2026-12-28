@@ -16,6 +16,7 @@ import {
   sendUpdateEvent,
   updateFromOlderVersion,
   trackRequestedOwners,
+  waitForPendingReviewAnswer,
 } from "@utils";
 
 test.describe("Review body", () => {
@@ -421,6 +422,42 @@ test.describe("Review body", () => {
       "Not saved. Reload the extension on chrome://extensions, then try again."
     );
     await expect(extensionPage.fineGrainedTokenOption).toBeEnabled();
+  });
+
+  test("should not show the warning again after an owner is turned off", async ({
+    context,
+    extensionPage,
+    page,
+  }) => {
+    const pullRequest = buildPullRequest();
+    const review = buildReview();
+
+    await test.step("1: Save a token that doesn't work for the owner", async () => {
+      await mockTokenCheck(context, pullRequest);
+      await extensionPage.saveToken(pullRequest.owner, buildToken());
+      await expect(extensionPage.owners).toContainText(
+        pullRequest.owner.toLowerCase()
+      );
+    });
+
+    await test.step("2: See the warning and open the settings from it", async () => {
+      await mockPendingReview(context, buildToken(), review);
+      await page.goto(ROUTES.pullRequest(pullRequest));
+      await extensionPage.openBoxButton.click();
+      await extensionPage.openSettingsFromNotice();
+    });
+
+    await test.step("3: Return, turn off the owner before GitHub answers and see no warning", async () => {
+      await mockPendingReview(context, buildToken(), review, 1_500);
+      const answer = waitForPendingReviewAnswer(context);
+      await page.evaluate("window.dispatchEvent(new Event('focus'))");
+      await extensionPage.turnOff();
+      await expect(extensionPage.notice).toBeHidden();
+      await answer;
+      await expect(
+        extensionPage.notice.waitFor({ timeout: 1_000 })
+      ).rejects.toThrow("Timeout");
+    });
   });
 
   test("should turn off an owner that blocks the classic token", async ({

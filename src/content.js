@@ -173,6 +173,7 @@ const handleField = async (field, box) => {
   const { owner, repo, number } = pullRequest;
   const key = `${RECORD_KEY_PREFIX}${owner}/${repo}/${number}`;
   let isFilled = false;
+  let isTurnedOff = false;
 
   field.addEventListener("input", () => {
     hideNotice();
@@ -199,6 +200,7 @@ const handleField = async (field, box) => {
   };
 
   const muteOwner = () => {
+    isTurnedOff = true;
     chrome.runtime.sendMessage({ type: "muteOwner", owner });
     hideNotice();
   };
@@ -228,7 +230,7 @@ const handleField = async (field, box) => {
     if (!field.isConnected) return;
 
     const loadingTimer = setTimeout(async () => {
-      if ((await isReplaceable()) && box.isConnected) {
+      if ((await isReplaceable()) && !isTurnedOff && box.isConnected) {
         showNotice({
           title: "Loading your saved summary…",
           text: "Don't submit yet.",
@@ -242,7 +244,7 @@ const handleField = async (field, box) => {
 
     const body = normalizeLineBreaks(review?.body ?? "");
     const bodyHash = await hash(body);
-    if (!(await isReplaceable())) return;
+    if (!(await isReplaceable()) || isTurnedOff) return;
 
     if (!box.isConnected) {
       if (body || error || isOutdated) {

@@ -30,5 +30,6 @@ export const NOTICE_SELECTORS = {
   notice: "pending-review-keeper-notice",
   addTokenButton: "pending-review-keeper-add-token-button",
   dontAskAgainButton: "pending-review-keeper-dont-ask-again-button",
+  openSettingsButton: "pending-review-keeper-open-settings-button",
   turnOffButton: "pending-review-keeper-turn-off-button",
 };
