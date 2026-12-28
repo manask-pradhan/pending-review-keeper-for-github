@@ -38,14 +38,17 @@ An organization may have to approve the token before it works for its private re
 #### If you can't use that token
 
 GitHub doesn't let fine-grained tokens reach repositories where you're an outside collaborator, or a collaborator on
-another user's private repository. An organization may also not approve yours. You can use a classic token instead, if
-the organization allows it:
+another user's private repository. An organization may also not approve yours. You can use one classic token instead. It
+belongs to your account, so you add it only once, and the extension uses it for every owner without their own token:
 
-1. In step 2 of the settings, open **Outside collaborator, or can't get approval?** and click **Create classic token on
-   GitHub**. The `repo` scope and a 90-day expiry date are selected for you.
-2. Click **Generate token** and copy it. If the organization uses single sign-on, authorize the token for it under
+1. In the settings, open **Outside collaborator, or can't get approval?** and click **Create classic token on GitHub**.
+   The `repo` scope and a 90-day expiry date are selected for you.
+2. Click **Generate token** and copy it. If an organization uses single sign-on, authorize the token for it under
    **Configure SSO**.
-3. Save it in the extension's settings. You can save the same token for several owners.
+3. Paste it under **Paste the classic token** and click **Save classic token**.
+
+An organization can block classic tokens. If one does, the review box shows a warning, where you can turn the extension
+off for that owner.
 
 A classic token is much more powerful: it can read every repository you can open and change every one you can write to.
 If you're an admin, it can also manage webhooks and teams. The extension only reads your pending review, but use a
@@ -80,8 +83,8 @@ To hear about new versions, click **Watch → Custom → Releases** on the repos
   updated to the latest one.
 - If you clear the box, it stays empty until the saved summary changes or you start a new review.
 - The review box tells you when the summary is still loading or couldn't be loaded.
-- If there's no token for an owner, the box offers to add one. You can turn that off for each owner, and on
-  again in the settings.
+- If there's no token for an owner, the box offers to add one. There, or when a summary couldn't be loaded, you can turn
+  the extension off for that owner. You can turn it on again in the settings.
 - If GitHub renames the box, the extension stops filling it and shows no notice.
 
 ## Privacy and security

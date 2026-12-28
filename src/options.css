@@ -133,21 +133,19 @@ h3 {
   background: var(--attention-background);
 }
 
-details {
-  margin-top: 16px;
-}
-
 summary {
-  color: var(--accent);
+  padding: 16px 24px;
   cursor: pointer;
 }
 
-details p {
-  margin-top: 12px;
+summary h2 {
+  display: inline;
+  padding: 0;
+  border: 0;
 }
 
-details .button {
-  margin-bottom: 0;
+details[open] summary {
+  border-bottom: 1px solid var(--border);
 }
 
 input {
@@ -213,19 +211,19 @@ button {
   cursor: default;
 }
 
-#status {
+[role="status"] {
   color: var(--muted);
 }
 
-#status[data-state="success"] {
+[role="status"][data-state="success"] {
   color: var(--success);
 }
 
-#status[data-state="warning"] {
+[role="status"][data-state="warning"] {
   color: var(--warning);
 }
 
-#status[data-state="error"] {
+[role="status"][data-state="error"] {
   color: var(--danger);
 }
 

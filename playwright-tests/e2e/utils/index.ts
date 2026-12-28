@@ -70,24 +70,16 @@ export const mockTokenCheck = async (
   );
 };
 
-export const mockClassicTokenCheck = async (
+export const mockClassicTokenCheck = (
   context: BrowserContext,
   scopes: string
-) => {
-  await context.route(`${API_URL}/user`, route =>
+) =>
+  context.route(`${API_URL}/user`, route =>
     route.fulfill({
       headers: { "X-OAuth-Scopes": scopes },
       json: { login: LOGIN },
     })
   );
-  await context.route(GRAPHQL_URL, route =>
-    route.fulfill({
-      json: {
-        data: { repositoryOwner: { repositories: { totalCount: 1 } } },
-      },
-    })
-  );
-};
 
 export const mockPendingReview = (
   context: BrowserContext,

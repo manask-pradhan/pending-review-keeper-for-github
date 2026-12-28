@@ -195,6 +195,11 @@ const handleField = async (field, box) => {
     window.addEventListener("focus", load, { once: true });
   };
 
+  const muteOwner = () => {
+    chrome.runtime.sendMessage({ type: "muteOwner", owner });
+    hideNotice();
+  };
+
   const offerToken = () => {
     showNotice({
       title: "Created this review with gh api or another tool?",
@@ -208,10 +213,7 @@ const handleField = async (field, box) => {
         },
         {
           label: `Don't ask again for ${owner}`,
-          onClick: () => {
-            chrome.runtime.sendMessage({ type: "muteOwner", owner });
-            hideNotice();
-          },
+          onClick: muteOwner,
         },
       ],
     });
@@ -283,6 +285,7 @@ const handleField = async (field, box) => {
         box,
         buttons: [
           { label: "Open settings", isPrimary: true, onClick: addToken },
+          { label: `Turn off for ${owner}`, onClick: muteOwner },
         ],
       });
 

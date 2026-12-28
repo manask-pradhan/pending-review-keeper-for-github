@@ -4,20 +4,23 @@ const form = document.getElementById("form");
 const ownerInput = document.getElementById("owner");
 const tokenInput = document.getElementById("token");
 const createTokenLink = document.getElementById("create-token");
-const classicTokenDetails = document.getElementById("classic-token");
+const classicForm = document.getElementById("classic-form");
+const classicTokenInput = document.getElementById("classic-token");
+const classicStatusMessage = document.getElementById("classic-status");
 const createClassicTokenLink = document.getElementById("create-classic-token");
 const saveButton = document.getElementById("save");
+const saveClassicButton = document.getElementById("save-classic");
 const statusMessage = document.getElementById("status");
 const ownerList = document.getElementById("owners");
 const mutedSection = document.getElementById("muted");
 const mutedList = document.getElementById("muted-owners");
 
 const getSettings = () =>
-  chrome.storage.local.get({ tokens: {}, mutedOwners: [] });
+  chrome.storage.local.get({ tokens: {}, classicToken: null, mutedOwners: [] });
 
-const showStatus = (text, state) => {
-  statusMessage.textContent = text;
-  statusMessage.dataset.state = state;
+const showStatus = (text, state, element = statusMessage) => {
+  element.textContent = text;
+  element.dataset.state = state;
 };
 
 const createItem = ({ owner, label, description, onClick }) => {
@@ -41,6 +44,14 @@ const removeToken = async owner => {
   );
 };
 
+const removeClassicToken = async () => {
+  await chrome.storage.local.remove("classicToken");
+  showStatus(
+    "Removed the classic token. It still works on GitHub until it expires or you delete it there.",
+    "success"
+  );
+};
+
 const unmuteOwner = async owner => {
   const { mutedOwners } = await getSettings();
   await chrome.storage.local.set({
@@ -49,7 +60,7 @@ const unmuteOwner = async owner => {
 };
 
 const render = async () => {
-  const { tokens, mutedOwners } = await getSettings();
+  const { tokens, classicToken, mutedOwners } = await getSettings();
 
   ownerList.replaceChildren(
     ...Object.keys(tokens)
@@ -63,6 +74,16 @@ const render = async () => {
         })
       )
   );
+  if (classicToken) {
+    ownerList.append(
+      createItem({
+        owner: "All other owners (classic token)",
+        label: "Remove",
+        description: "Remove the classic token",
+        onClick: removeClassicToken,
+      })
+    );
+  }
   mutedSection.hidden = !mutedOwners.length;
   mutedList.replaceChildren(
     ...mutedOwners.sort().map(owner =>
@@ -103,13 +124,6 @@ createClassicTokenLink.search = new URLSearchParams({
   default_expires_at: 90,
 });
 
-// Shows the risk to people who paste a classic token they already have.
-tokenInput.addEventListener("input", () => {
-  if (tokenInput.value.trim().startsWith("ghp_")) {
-    classicTokenDetails.open = true;
-  }
-});
-
 form.addEventListener("submit", async event => {
   event.preventDefault();
   const owner = ownerInput.value.trim().toLowerCase();
@@ -117,12 +131,11 @@ form.addEventListener("submit", async event => {
 
   saveButton.disabled = true;
   showStatus("Checking the token…", "pending");
-  const {
-    login,
-    isVerified,
-    extraScopes = [],
-    error,
-  } = await chrome.runtime.sendMessage({ type: "checkToken", owner, token });
+  const { login, isVerified, error } = await chrome.runtime.sendMessage({
+    type: "checkToken",
+    owner,
+    token,
+  });
   saveButton.disabled = false;
   if (error) {
     showStatus(`Not saved. ${error}`, "error");
@@ -134,18 +147,49 @@ form.addEventListener("submit", async event => {
   await chrome.storage.local.set({ tokens: { ...tokens, [owner]: token } });
   await unmuteOwner(owner);
   form.reset();
-  const scopeWarning = extraScopes.length
-    ? ` It also has scopes that this extension doesn't need: ${extraScopes.join(", ")}. Remove them from the token on GitHub.`
-    : "";
   if (isVerified) {
     showStatus(
-      `Saved for ${owner}. It can read pull requests as ${login}.${scopeWarning}`,
-      scopeWarning ? "warning" : "success"
+      `Saved for ${owner}. It can read pull requests as ${login}.`,
+      "success"
     );
   } else {
     showStatus(
-      `Saved for ${owner}, but not checked: it reaches no private repositories. If it should, check on GitHub that the token has access and that the organization allows it.${scopeWarning}`,
+      `Saved for ${owner}, but not checked: it reaches no private repositories. If it should, check on GitHub that the token has access and that the organization has approved it.`,
       "warning"
+    );
+  }
+});
+
+classicForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const token = classicTokenInput.value.trim();
+
+  saveClassicButton.disabled = true;
+  showStatus("Checking the token…", "pending", classicStatusMessage);
+  const { login, extraScopes, error } = await chrome.runtime.sendMessage({
+    type: "checkClassicToken",
+    token,
+  });
+  saveClassicButton.disabled = false;
+  if (error) {
+    showStatus(`Not saved. ${error}`, "error", classicStatusMessage);
+
+    return;
+  }
+
+  await chrome.storage.local.set({ classicToken: token });
+  classicForm.reset();
+  if (extraScopes.length) {
+    showStatus(
+      `Saved for ${login}. It also has scopes that this extension doesn't need: ${extraScopes.join(", ")}. Remove them from the token on GitHub.`,
+      "warning",
+      classicStatusMessage
+    );
+  } else {
+    showStatus(
+      `Saved for ${login}. It's used for every owner without their own token.`,
+      "success",
+      classicStatusMessage
     );
   }
 });
