@@ -136,8 +136,9 @@ test.describe("Review body", () => {
         `Saved for ${LOGIN}. It's used for every owner without their own token. It also has scopes that this extension doesn't need: gist. Remove them from the token on GitHub.`
       );
       await expect(extensionPage.owners).toContainText(
-        "All other owners (classic token)"
+        "Classic · all other owners"
       );
+      await expect(extensionPage.owners).toContainText(LOGIN);
       await expect(extensionPage.noTokensMessage).toBeHidden();
     });
 
@@ -185,7 +186,7 @@ test.describe("Review body", () => {
       );
       await expect(extensionPage.ownerItems).toContainText([
         pullRequest.owner.toLowerCase(),
-        "All other owners (classic token)",
+        "Classic · all other owners",
       ]);
     });
 
@@ -305,7 +306,7 @@ test.describe("Review body", () => {
       await extensionPage.chooseClassicToken();
       await extensionPage.saveClassicToken(token);
       await expect(extensionPage.owners).toContainText(
-        "All other owners (classic token)"
+        "Classic · all other owners"
       );
     });
 

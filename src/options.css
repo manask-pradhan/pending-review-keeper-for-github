@@ -277,6 +277,11 @@ button {
   overflow-wrap: anywhere;
 }
 
+.owners .hint {
+  margin-top: 0;
+  font-weight: 400;
+}
+
 .owners li + li {
   border-top: 1px solid var(--border);
 }

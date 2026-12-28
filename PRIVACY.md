@@ -7,8 +7,8 @@ for that. The developer has no server and never receives any of your data.
 
 ## What it stores
 
-- **GitHub tokens and the owner names you save them for.** A classic token is saved without an owner. They stay in your
-  browser profile, unencrypted, and the script that runs on GitHub's pages can't read them.
+- **GitHub tokens and the owner names you save them for.** A classic token is saved with your GitHub username
+  instead. They stay in your browser profile, unencrypted, and the script that runs on GitHub's pages can't read them.
 - **The owners you turned the extension off for,** with "Don't ask again" or "Turn off". They're kept with the tokens.
 - **A small record for each pull request where it filled in a summary:** the review's ID, a hash of the summary, and
   whether you edited the text. It's kept in the browser's storage for `github.com` and doesn't hold the summary itself.
@@ -22,7 +22,7 @@ extension puts the summary in the box.
 
 When you save a token, the extension uses it to ask GitHub which account it belongs to, which private repositories it
 reaches, and whether it can read pull requests in one of them. For a classic token, it asks only for the account and the
-token's scopes. It shows you the result and doesn't store those answers.
+token's scopes. It shows you the result, and of those answers it stores only the username for a classic token.
 
 Nothing is sent anywhere else. There are no analytics, ads or trackers, and no data is sold or shared.
 

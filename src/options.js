@@ -18,7 +18,12 @@ const mutedSection = document.getElementById("muted");
 const mutedList = document.getElementById("muted-owners");
 
 const getSettings = () =>
-  chrome.storage.local.get({ tokens: {}, classicToken: null, mutedOwners: [] });
+  chrome.storage.local.get({
+    tokens: {},
+    classicToken: null,
+    classicLogin: null,
+    mutedOwners: [],
+  });
 
 // Only the latest message stays, because it can make an earlier one wrong.
 const clearStatus = () => {
@@ -34,7 +39,8 @@ const showStatus = (element, text, state) => {
 };
 
 const createItem = ({
-  owner,
+  name,
+  kind,
   label,
   description,
   itemTestId,
@@ -48,7 +54,15 @@ const createItem = ({
   button.textContent = label;
   button.ariaLabel = description;
   button.addEventListener("click", onClick);
-  item.append(owner, button);
+  const text = document.createElement("div");
+  text.append(name);
+  if (kind) {
+    const hint = document.createElement("p");
+    hint.className = "hint";
+    hint.textContent = kind;
+    text.append(hint);
+  }
+  item.append(text, button);
 
   return item;
 };
@@ -65,7 +79,7 @@ const removeToken = async owner => {
 };
 
 const removeClassicToken = async () => {
-  await chrome.storage.local.remove("classicToken");
+  await chrome.storage.local.remove(["classicToken", "classicLogin"]);
   showStatus(
     savedStatusMessage,
     "Removed the classic token. It still works on GitHub until it expires or you delete it there.",
@@ -82,14 +96,16 @@ const unmuteOwner = async owner => {
 };
 
 const render = async () => {
-  const { tokens, classicToken, mutedOwners } = await getSettings();
+  const { tokens, classicToken, classicLogin, mutedOwners } =
+    await getSettings();
 
   ownerList.replaceChildren(
     ...Object.keys(tokens)
       .sort()
       .map(owner =>
         createItem({
-          owner,
+          name: owner,
+          kind: "Fine-grained",
           label: "Remove",
           description: `Remove the token for ${owner}`,
           itemTestId: "saved-token-item",
@@ -101,7 +117,8 @@ const render = async () => {
   if (classicToken) {
     ownerList.append(
       createItem({
-        owner: "All other owners (classic token)",
+        name: classicLogin ?? "Classic token",
+        kind: "Classic · all other owners",
         label: "Remove",
         description: "Remove the classic token",
         itemTestId: "saved-token-item",
@@ -114,7 +131,7 @@ const render = async () => {
   mutedList.replaceChildren(
     ...mutedOwners.sort().map(owner =>
       createItem({
-        owner,
+        name: owner,
         label: "Turn on",
         description: `Turn on for ${owner}`,
         itemTestId: "turned-off-owner-item",
@@ -209,7 +226,7 @@ classicForm.addEventListener("submit", async event => {
     return;
   }
 
-  await chrome.storage.local.set({ classicToken: token });
+  await chrome.storage.local.set({ classicToken: token, classicLogin: login });
   classicForm.reset();
   const { mutedOwners } = await getSettings();
   const usage = "It's used for every owner without their own token";
