@@ -11,6 +11,7 @@ import {
   mockClassicTokenCheck,
   mockPendingReview,
   mockTokenCheck,
+  trackRequestedOwners,
 } from "@utils";
 
 test.describe("Review body", () => {
@@ -83,7 +84,7 @@ test.describe("Review body", () => {
       await mockClassicTokenCheck(context, "gist, repo");
       await extensionPage.saveClassicToken(token);
       await expect(extensionPage.classicTokenStatus).toHaveText(
-        `Saved for ${LOGIN}. It also has scopes that this extension doesn't need: gist. Remove them from the token on GitHub.`
+        `Saved for ${LOGIN}. It's used for every owner without their own token. It also has scopes that this extension doesn't need: gist. Remove them from the token on GitHub.`
       );
       await expect(extensionPage.owners).toContainText(
         "All other owners (classic token)"
@@ -166,14 +167,80 @@ test.describe("Review body", () => {
     });
   });
 
+  test("should name the owners that stay turned off after saving a classic token", async ({
+    context,
+    extensionPage,
+    page,
+  }) => {
+    const pullRequest = buildPullRequest();
+    const owner = pullRequest.owner.toLowerCase();
+    const token = buildClassicToken();
+    const review = buildReview();
+
+    await test.step("1: Choose not to be asked again for the owner", async () => {
+      await page.goto(ROUTES.pullRequest(pullRequest));
+      await extensionPage.openBoxButton.click();
+      await extensionPage.stopAsking(pullRequest.owner);
+      await extensionPage.openClassicTokenSteps();
+      await expect(extensionPage.turnedOffOwners).toContainText(owner);
+    });
+
+    await test.step("2: Save a classic token and see that the owner is still off", async () => {
+      await mockClassicTokenCheck(context, "repo");
+      await extensionPage.saveClassicToken(token);
+      await expect(extensionPage.classicTokenStatus).toHaveText(
+        `Saved for ${LOGIN}. It's used for every owner without their own token, except those you turned off: ${owner}. You can turn them on below.`
+      );
+    });
+
+    await test.step("3: Turn on the owner and see the saved body", async () => {
+      await extensionPage.turnOn(owner);
+      await expect(extensionPage.turnedOffOwners).toBeHidden();
+      await expect(extensionPage.classicTokenStatus).toBeEmpty();
+      await mockPendingReview(context, token, review);
+      await page.goto(ROUTES.pullRequest(pullRequest));
+      await extensionPage.openBoxButton.click();
+      await expect(extensionPage.reviewText).toHaveValue(review.body);
+    });
+  });
+
+  test("should stop using a classic token after it's removed", async ({
+    context,
+    extensionPage,
+    page,
+  }) => {
+    await test.step("1: Save a classic token", async () => {
+      await mockClassicTokenCheck(context, "repo");
+      await extensionPage.openClassicTokenSteps();
+      await extensionPage.saveClassicToken(buildClassicToken());
+      await expect(extensionPage.classicTokenStatus).toContainText(
+        `Saved for ${LOGIN}.`
+      );
+    });
+
+    await test.step("2: Remove it and no longer see it as saved", async () => {
+      await extensionPage.removeClassicToken();
+      await expect(extensionPage.owners).toBeEmpty();
+      await expect(extensionPage.classicTokenStatus).toBeEmpty();
+    });
+
+    await test.step("3: Open the box and be asked for a token", async () => {
+      await page.goto(ROUTES.pullRequest(buildPullRequest()));
+      await extensionPage.openBoxButton.click();
+      await expect(extensionPage.addTokenButton).toBeVisible();
+    });
+  });
+
   test("should turn off an owner that blocks the classic token", async ({
     context,
     extensionPage,
     page,
   }) => {
     const pullRequest = buildPullRequest();
+    const otherPullRequest = buildPullRequest();
     const token = buildClassicToken();
     const review = buildReview();
+    const requestedOwners = trackRequestedOwners(context);
 
     await test.step("1: Save a classic token", async () => {
       await mockClassicTokenCheck(context, "repo");
@@ -191,6 +258,7 @@ test.describe("Review body", () => {
       await expect(extensionPage.errorNotice).toContainText(
         "Couldn't load your saved summary"
       );
+      expect(requestedOwners).toEqual([pullRequest.owner]);
     });
 
     await test.step("3: Turn off the owner and see it in the settings", async () => {
@@ -202,10 +270,24 @@ test.describe("Review body", () => {
       );
     });
 
-    await test.step("4: Turn it on again and see the saved body", async () => {
+    await test.step("4: Open its box and another owner's, and see only the other body", async () => {
+      await mockPendingReview(context, token, review);
+      await page.goto(ROUTES.pullRequest(pullRequest));
+      await extensionPage.openBoxButton.click();
+      await extensionPage.cancelButton.click();
+      await page.goto(ROUTES.pullRequest(otherPullRequest));
+      await extensionPage.openBoxButton.click();
+      await expect(extensionPage.reviewText).toHaveValue(review.body);
+      expect(requestedOwners).toEqual([
+        pullRequest.owner,
+        otherPullRequest.owner,
+      ]);
+    });
+
+    await test.step("5: Turn it on again and see the saved body", async () => {
+      await extensionPage.openSettings();
       await extensionPage.turnOn(pullRequest.owner.toLowerCase());
       await expect(extensionPage.turnedOffOwners).toBeHidden();
-      await mockPendingReview(context, token, review);
       await page.goto(ROUTES.pullRequest(pullRequest));
       await extensionPage.openBoxButton.click();
       await expect(extensionPage.reviewText).toHaveValue(review.body);

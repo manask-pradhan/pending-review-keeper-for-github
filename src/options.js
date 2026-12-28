@@ -23,6 +23,8 @@ const showStatus = (text, state, element = statusMessage) => {
   element.dataset.state = state;
 };
 
+const clearClassicStatus = () => showStatus("", "", classicStatusMessage);
+
 const createItem = ({ owner, label, description, onClick }) => {
   const item = document.createElement("li");
   const button = document.createElement("button");
@@ -46,6 +48,7 @@ const removeToken = async owner => {
 
 const removeClassicToken = async () => {
   await chrome.storage.local.remove("classicToken");
+  clearClassicStatus();
   showStatus(
     "Removed the classic token. It still works on GitHub until it expires or you delete it there.",
     "success"
@@ -57,6 +60,7 @@ const unmuteOwner = async owner => {
   await chrome.storage.local.set({
     mutedOwners: mutedOwners.filter(mutedOwner => mutedOwner !== owner),
   });
+  clearClassicStatus();
 };
 
 const render = async () => {
@@ -179,19 +183,24 @@ classicForm.addEventListener("submit", async event => {
 
   await chrome.storage.local.set({ classicToken: token });
   classicForm.reset();
+  const { mutedOwners } = await getSettings();
+  const usage = "It's used for every owner without their own token";
+  const messages = [
+    `Saved for ${login}.`,
+    mutedOwners.length
+      ? `${usage}, except those you turned off: ${mutedOwners.sort().join(", ")}. You can turn them on below.`
+      : `${usage}.`,
+  ];
   if (extraScopes.length) {
-    showStatus(
-      `Saved for ${login}. It also has scopes that this extension doesn't need: ${extraScopes.join(", ")}. Remove them from the token on GitHub.`,
-      "warning",
-      classicStatusMessage
-    );
-  } else {
-    showStatus(
-      `Saved for ${login}. It's used for every owner without their own token.`,
-      "success",
-      classicStatusMessage
+    messages.push(
+      `It also has scopes that this extension doesn't need: ${extraScopes.join(", ")}. Remove them from the token on GitHub.`
     );
   }
+  showStatus(
+    messages.join(" "),
+    mutedOwners.length || extraScopes.length ? "warning" : "success",
+    classicStatusMessage
+  );
 });
 
 chrome.storage.onChanged.addListener(render);

@@ -62,6 +62,14 @@ export default class ExtensionPage {
     await this.page.getByRole("button", { name: "Save classic token" }).click();
   };
 
+  removeClassicToken = () =>
+    this.page.getByRole("button", { name: "Remove the classic token" }).click();
+
+  stopAsking = (owner: string) =>
+    this.page
+      .getByRole("button", { name: `Don't ask again for ${owner}` })
+      .click();
+
   turnOff = (owner: string) =>
     this.page.getByRole("button", { name: `Turn off for ${owner}` }).click();
 

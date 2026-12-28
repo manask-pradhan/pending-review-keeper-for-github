@@ -81,6 +81,17 @@ export const mockClassicTokenCheck = (
     })
   );
 
+export const trackRequestedOwners = (context: BrowserContext) => {
+  const owners: string[] = [];
+  context.on("request", request => {
+    if (request.url() !== GRAPHQL_URL) return;
+    const { variables } = request.postDataJSON() as { variables: PullRequest };
+    owners.push(variables.owner);
+  });
+
+  return owners;
+};
+
 export const mockPendingReview = (
   context: BrowserContext,
   token: string,
