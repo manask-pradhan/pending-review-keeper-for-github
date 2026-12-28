@@ -151,6 +151,8 @@ chrome.runtime.onInstalled.addListener(({ reason }) => {
   if (reason === "install") chrome.runtime.openOptionsPage();
 });
 
+chrome.action.onClicked.addListener(() => chrome.runtime.openOptionsPage());
+
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   if (message.type === "openOptions") {
     const query = new URLSearchParams({ owner: message.owner });

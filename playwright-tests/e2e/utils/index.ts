@@ -57,6 +57,10 @@ export const launchWithExtension = async (userDataDir: string) => {
   return context;
 };
 
+// Playwright can't click the browser's toolbar, so this sends the event that a click causes.
+export const clickToolbarIcon = (context: BrowserContext) =>
+  context.serviceWorkers()[0].evaluate("chrome.action.onClicked.dispatch()");
+
 export const mockTokenCheck = async (
   context: BrowserContext,
   { owner, repo }: PullRequest

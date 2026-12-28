@@ -27,8 +27,8 @@ Keep the folder where it is. The browser loads the extension from there, and mov
 The extension needs a token to find your pending review. Do this once for each owner (organization or user) whose pull
 requests you review.
 
-1. Go to the settings tab that opened. To open it later, right-click the extension's icon in the toolbar and choose
-   **Options**.
+1. Go to the settings tab that opened. To open it later, click the extension's icon in the toolbar or in the
+   **Extensions** menu.
 2. Enter the owner's name, for example `octocat` for `github.com/octocat/hello`.
 3. Click **Create token on GitHub**. The owner, the permission and a 90-day expiry date are filled in for you.
 4. On GitHub, choose the repositories under **Repository access**, and check that **Pull requests** is **Read-only**.

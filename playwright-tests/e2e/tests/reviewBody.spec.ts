@@ -8,6 +8,7 @@ import {
   buildPullRequest,
   buildReview,
   buildToken,
+  clickToolbarIcon,
   mockClassicTokenCheck,
   mockPendingReview,
   mockTokenCheck,
@@ -22,6 +23,30 @@ test.describe("Review body", () => {
     await expect
       .poll(() => context.pages().map(page => page.url()))
       .toContain(extensionPage.settingsUrl);
+  });
+
+  test("should open the settings from the toolbar icon", async ({
+    context,
+    extensionPage,
+    page,
+  }) => {
+    await test.step("1: Leave the settings", async () => {
+      await extensionPage.openSettings();
+      await Promise.all(
+        context
+          .pages()
+          .filter(openPage => openPage !== page)
+          .map(openPage => openPage.close())
+      );
+      await page.goto(ROUTES.pullRequest(buildPullRequest()));
+      await expect(extensionPage.openBoxButton).toBeVisible();
+    });
+
+    await test.step("2: Click the icon and see the settings in a new tab", async () => {
+      const newPage = context.waitForEvent("page");
+      await clickToolbarIcon(context);
+      await expect(await newPage).toHaveURL(extensionPage.settingsUrl);
+    });
   });
 
   test("should fill in the saved body and submit it", async ({
